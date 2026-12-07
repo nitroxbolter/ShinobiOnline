@@ -145,6 +145,7 @@ function createProfile(stored, onChange, lootOverrides = {}) {
     return {
       maxHp: config.baseStats.maxHp + u.vitality * 12 + levelBonus * 8 + (gear.maxHp || 0),
       attack: config.baseStats.attack + u.strength * 1.5 + a.taijutsu * config.attributeGrowth.taijutsuAttack + levelBonus + (gear.attack || 0),
+      elementalPower: config.baseStats.attack + a.chakra * config.attributeGrowth.taijutsuAttack + levelBonus,
       defense: config.baseStats.defense + u.defense * 1.1 + a.defense * config.attributeGrowth.defense + levelBonus * .25 + (gear.defense || 0),
       maxChakra: config.chakra.max + a.chakra * config.attributeGrowth.chakraMax,
       chakraRegen: config.chakra.regenPerSecond + a.chakra * config.attributeGrowth.chakraRegen + (gear.chakraRegen || 0),
@@ -379,7 +380,8 @@ function createProfile(stored, onChange, lootOverrides = {}) {
     if (Object.hasOwn(config.ninjaHairStyles, hair)) state.ninjaHair = hair;
     if (Object.hasOwn(config.ninjaSkinTones, skin)) state.ninjaSkinTone = skin;
     state.baseElement = element;
-    unlockElement(element);
+    if (element === 'taijutsu') state.skillRanks[elements.physical[0].id] = 1;
+    else unlockElement(element);
     state.loadout[0] = elements.byElement[element].skills[0].id;
     grantNinjaKit();
     persist();
@@ -406,7 +408,7 @@ function createProfile(stored, onChange, lootOverrides = {}) {
     const requirement = elements.trainingRequirement(state, elements.skills[id]);
     if (requirement) return fail(requirement);
     const rank = state.skillRanks[id] || 0;
-    if (rank >= elements.rankCap) return fail('Nível máximo da técnica.');
+    if (rank >= (elements.skills[id].gate ? 1 : elements.rankCap)) return fail('Nível máximo da técnica.');
     if (state.skillPoints < 1) return fail('Pontos insuficientes.');
     state.skillPoints--;
     if (!rank) state.purchasedSkillUnlocks.push(id);
@@ -434,7 +436,7 @@ function createProfile(stored, onChange, lootOverrides = {}) {
     refunded += Math.min(unknownUnlocks, Math.max(0, missing));
     state.skillPoints += refunded;
     state.skillRanks = { [starter]:1 };
-    state.learnedElements = [state.baseElement];
+    state.learnedElements = state.baseElement === 'taijutsu' ? [] : [state.baseElement];
     state.purchasedSkillUnlocks = [];
     const starterSlot = state.loadout.indexOf(starter);
     state.loadout = [null, null, null, null];

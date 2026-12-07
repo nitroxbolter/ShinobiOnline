@@ -27,6 +27,7 @@
     <div class="skill-health" aria-label="Vida e chakra do jogador">
       <div class="skill-health-label"><span data-ninja-name>Ninja</span><strong id="hp-text">100 / 100</strong></div><div class="bar-track health-track"><i id="hp-fill"></i></div>
       <div class="skill-health-label chakra-label"><span>CHAKRA</span><strong id="chakra-text">100 / 100</strong></div><div class="bar-track chakra-track"><i id="chakra-fill"></i></div>
+      <div class="gate-status" id="gate-status" hidden></div>
     </div>
 
     <div class="room-toast" id="room-toast" role="status" aria-live="polite">
@@ -153,9 +154,9 @@
                     <label for="ninja-name-input">Nome do personagem</label>
                     <div><input type="text" id="ninja-name-input" maxlength="24" autocomplete="off" enterkeyhint="done" required><button id="save-ninja-name" type="submit">SALVAR</button></div>
                     <fieldset id="base-choice" hidden>
-                      <legend>Elemento inicial</legend>
-                      <div id="creation-elements" class="element-options" role="group" aria-label="Elemento inicial"></div>
-                      <small>Seu elemento inicial é permanente.</small>
+                      <legend>Caminho inicial</legend>
+                      <div id="creation-elements" class="element-options" role="group" aria-label="Caminho inicial"></div>
+                      <small>A escolha é permanente. Taijutsu bloqueia os jutsus elementais.</small>
                     </fieldset>
                     <p id="base-element-note" hidden></p>
                     <button id="create-ninja" type="submit" hidden>CRIAR NINJA</button>
@@ -192,7 +193,7 @@
             </section>
 
             <section class="hub-page" data-page="skills">
-              <div class="page-heading"><h2>GRIMÓRIO ELEMENTAL</h2><div class="hub-wallet"><b id="skill-points">0</b> PONTOS RESTANTES</div></div>
+              <div class="page-heading"><h2>GRIMÓRIO SHINOBI</h2><div class="hub-wallet"><b id="skill-points">0</b> PONTOS RESTANTES</div></div>
               <div id="spellbook"></div>
             </section>
 
@@ -266,7 +267,7 @@
               </div>
               <div id="dev-panel-creatures">
                 <div class="dev-creature-layout">
-                  <div><h3>Criaturas <span id="dev-creature-count"></span></h3><div class="dev-creature-list" id="dev-creatures"></div></div>
+                  <div><h3>Criaturas <span id="dev-creature-count"></span></h3><label class="dev-creature-filter">Filtrar por local<select id="dev-creature-area"><option value="all">Todos os locais</option></select></label><div class="dev-creature-list" id="dev-creatures"></div></div>
                   <article class="dev-inspector"><h3 id="dev-creature-title"></h3>
                     <canvas id="dev-size-grid" width="360" height="205" role="img" aria-label="Criatura em repouso com caixa de colisão"></canvas>
                     <div id="dev-creature-detail"></div>

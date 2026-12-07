@@ -39,5 +39,11 @@
     }
     c.restore();
   }
-  window.ElementalArt={paint,icon:skill=>'assets/jutsu/'+skill.id+'/3.png'};
+  const icon = skill => {
+    if (skill.element !== 'taijutsu') return 'assets/jutsu/'+skill.id+'/3.png';
+    const color = skill.gate ? '#ed8174' : '#e7bd78';
+    const symbol = skill.symbol || '拳';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#14212b" stroke="${color}" stroke-width="3"/><text x="32" y="43" text-anchor="middle" font-family="serif" font-size="34" font-weight="bold" fill="${color}">${symbol}</text></svg>`);
+  };
+  window.ElementalArt={paint,icon};
 })();

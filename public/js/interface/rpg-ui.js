@@ -78,7 +78,7 @@
     const note = $('#base-element-note');
     note.hidden = !state.baseElement;
     const base = elements.byElement[state.baseElement];
-    note.textContent = base ? `Elemento inicial · ${base.name}` : '';
+    note.textContent = base ? `${state.baseElement === 'taijutsu' ? 'Caminho inicial' : 'Elemento inicial'} · ${base.name}` : '';
     for (const button of $('#creation-elements').children) {
       button.setAttribute('aria-pressed', String(button.dataset.element === creationDraft?.element));
     }
@@ -285,7 +285,7 @@
     if (xpText) xpText.textContent = `${state.xp} / ${needed} XP`;
     if (xpFill) xpFill.style.width = `${Math.min(100, state.xp / needed * 100)}%`;
     const summary = $('#hero-stat-summary');
-    if (summary) summary.innerHTML = `<span>HP <b>${Math.round(stats.maxHp)}</b></span><span>ATQ <b>${stats.attack.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</b></span><span>DEF <b>${Math.round(stats.defense)}</b></span><span>CRÍT <b>${Math.round(stats.critical * 100)}%</b></span><span>VEL. ATQ <b>+${((stats.attackSpeedMultiplier - 1) * 100).toFixed(1)}%</b></span>`;
+    if (summary) summary.innerHTML = `<span>HP <b>${Math.round(stats.maxHp)}</b></span><span>ATQ físico <b>${stats.attack.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</b></span><span>Poder elemental <b>${stats.elementalPower.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</b></span><span>DEF <b>${Math.round(stats.defense)}</b></span><span>CRÍT <b>${Math.round(stats.critical * 100)}%</b></span><span>VEL. ATQ <b>+${((stats.attackSpeedMultiplier - 1) * 100).toFixed(1)}%</b></span>`;
     renderAttributes(state, stats);
 
     renderCampaign(state);
@@ -313,8 +313,8 @@
     points.textContent = remaining;
     $('#reset-attributes').disabled = !Object.keys(attributes).some(id => Number(values[id]) > 0);
     const details = {
-      taijutsu: `Ataque ${stats.attack.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} · +${config.attributeGrowth.taijutsuAttack.toLocaleString('pt-BR')}/pt`,
-      chakra: `Chakra ${Math.round(stats.maxChakra)} · ${stats.chakraRegen.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}/s`,
+      taijutsu: `Ataque físico ${stats.attack.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} · +${config.attributeGrowth.taijutsuAttack.toLocaleString('pt-BR')}/pt`,
+      chakra: `Chakra ${Math.round(stats.maxChakra)} · ${stats.chakraRegen.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}/s · Poder elemental ${stats.elementalPower.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`,
       defense: `Defesa ${stats.defense.toFixed(1)} · +${config.attributeGrowth.defense}/pt`,
       agility: `Movimento e combo +${(values.agility * config.attributeGrowth.agilitySpeed * 100).toFixed(1)}% · +0,4%/pt`,
     };
@@ -328,10 +328,12 @@
       </article>`;
     }).join('');
     const attackBonus = stats.attack / config.baseStats.attack - 1;
+    const elementalBonus = stats.elementalPower / config.baseStats.attack - 1;
     const defenseReduction = stats.defense * 4 / (100 + stats.defense * 4);
     const speedBonus = stats.speedMultiplier - 1;
     const attackSpeedBonus = stats.attackSpeedMultiplier - 1;
-    summary.innerHTML = `<span>Ataque <b>+${(attackBonus * 100).toFixed(1)}%</b></span>
+    summary.innerHTML = `<span>Ataque físico <b>+${(attackBonus * 100).toFixed(1)}%</b></span>
+      <span>Poder elemental <b>+${(elementalBonus * 100).toFixed(1)}%</b></span>
       <span>Dano reduzido <b>${(defenseReduction * 100).toFixed(1)}%</b></span>
       <span>Movimento <b>+${(speedBonus * 100).toFixed(1)}%</b></span>
       <span>Vel. de ataque <b>+${(attackSpeedBonus * 100).toFixed(1)}%</b></span>
@@ -392,7 +394,7 @@
     button.addEventListener('click', () => changeAppearance('skin', tone));
     skinPalette.append(button);
   }
-  for (const element of elements.circuit.map(id => elements.byElement[id])) {
+  for (const element of [...elements.circuit.map(id => elements.byElement[id]), {id:'taijutsu',icon:'拳',name:'Taijutsu',color:'#dfba76'}]) {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.element = element.id;
@@ -441,7 +443,7 @@
     event.preventDefault();
     const draft = creationDraft;
     if (draft && !draft.element) {
-      showMessage('Escolha seu elemento inicial.');
+      showMessage('Escolha seu caminho inicial.');
       $('#creation-elements button').focus();
       return;
     }

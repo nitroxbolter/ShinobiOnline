@@ -17,10 +17,11 @@ function presetInventory(preset){
 }
 function createTrainingProfile(original){
  const profile=createProfile(null,()=>{}),s=profile.data;
+ const physicalOnly=original.baseElement==='taijutsu';
  for(const key of ['ninjaHair','ninjaHairColor','ninjaSkinTone','settings'])s[key]=structuredClone(original[key]);
  Object.assign(s,{training:true,trainingPreset:'basic',accountType:'developer',ninjaName:'Ninja de teste',level:100,coins:1000000,attributePoints:495,skillPoints:500,
- baseElement:original.baseElement||'fire',learnedElements:elements.elements.map(e=>e.id),skillRanks:Object.fromEntries(Object.keys(elements.skills).map(id=>[id,5])),
- loadout:['fire-ball','water-wave','wind-blade','lightning-spark'],equipment:presetGear('basic'),inventory:presetInventory('basic'),revision:original.revision+1});
+ baseElement:original.baseElement||'fire',learnedElements:physicalOnly?[]:elements.elements.map(e=>e.id),skillRanks:Object.fromEntries(Object.keys(elements.skills).filter(id=>!physicalOnly||elements.skills[id].element==='taijutsu').map(id=>[id,elements.skills[id].gate?1:5])),
+ loadout:physicalOnly?['tai-quick-punch','tai-rising-kick','tai-rush','tai-gate-1']:['fire-ball','water-wave','wind-blade','lightning-spark'],equipment:presetGear('basic'),inventory:presetInventory('basic'),revision:original.revision+1});
  return profile;
 }
 function configureTraining(profile,data){

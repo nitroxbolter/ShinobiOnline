@@ -26,6 +26,7 @@
     hpFill: document.getElementById('hp-fill'),
     chakraText: document.getElementById('chakra-text'),
     chakraFill: document.getElementById('chakra-fill'),
+    gateStatus: document.getElementById('gate-status'),
     toast: document.getElementById('room-toast'),
     toastTitle: document.getElementById('toast-title'),
     toastCopy: document.getElementById('toast-copy'),
@@ -151,6 +152,8 @@
     ui.hpFill.style.width = `${Math.min(100, hp / (player.maxHp || 100) * 100)}%`;
     ui.chakraText.textContent = `${Math.floor(player.chakra)} / ${player.maxChakra}`;
     ui.chakraFill.style.width = `${Math.min(100, player.chakra / player.maxChakra * 100)}%`;
+    ui.gateStatus.hidden = !player.gateNumber;
+    if (player.gateNumber) ui.gateStatus.textContent = `PORTÃO ${player.gateNumber} · ${Math.ceil(Math.max(0, player.gateUntil - clock))}s · −${(player.gateDrain * 100).toFixed(1)}% vida/s`;
     updateSkillbar();
   }
 

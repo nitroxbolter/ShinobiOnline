@@ -74,7 +74,7 @@ function createJutsuEngine({player,enemies,width,floor,now,strike,move,visual}) 
     if(s.mode==='golem'&&!nearest(x,r))return;
     if(s.shield)player.shieldUntil=now()+s.shield;
     around(s,x,r,damage,dir);
-    visual(s,s.mode,x,floor(),r,dir);
+    visual(s,s.visualShape||s.mode,x,floor(),r,dir);
   }
   function cast(s,dir){
     entities.push({type:s.id,mode:s.mode,x:clampX(player.x+dir*(s.offset||0),width),facing:dir,radius:s.radius,

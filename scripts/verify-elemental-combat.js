@@ -22,8 +22,10 @@ function fixture(rank=1,n=15){
   function advance(seconds){for(let i=0;i<Math.ceil(seconds*60);i++){clock+=1/60;engine.tick(1/60);}}
   return {player,enemies,hits,events,engine,advance};
 }
-const all=Object.values(skills);
+const all=Object.values(skills).filter(skill=>skill.element!=='taijutsu');
 assert.equal(all.length,40);
+assert.equal(elementalCatalog.physical.length,10);
+assert.equal(elementalCatalog.gates.length,8);
 for(const el of elements)for(let tier=1;tier<=4;tier++)assert.equal(el.skills.filter(s=>s.tier===tier).length,2);
 for(const skill of all){
   for(const rank of [1,5]){

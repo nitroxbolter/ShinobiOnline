@@ -4,6 +4,7 @@
   const effects = {};
   const loads = [];
   for (const id of Object.keys(window.ShinobiElements.skills)) {
+    if (window.ShinobiElements.skills[id].element === 'taijutsu') continue;
     effects[id] = Array.from({ length: 4 }, (_, frame) => {
       const image = new Image();
       loads.push(new Promise(resolve => {

@@ -380,12 +380,12 @@
                     </div>
                     <div class="formula-box p-4 rounded-xl text-xs md:text-sm text-slate-200 overflow-x-auto shadow-inner">
                         <div class="flex justify-between items-center mb-1">
-                            <span class="text-red-400 font-bold">// Dano de Ataque Total</span>
+                            <span class="text-red-400 font-bold">// Ataque físico</span>
                             <button class="copy-formula-btn px-2 py-1 rounded bg-shinobi-700 hover:bg-shinobi-600 text-slate-300 hover:text-white text-[10px] transition-all flex items-center space-x-1">
                                 <i class="fa-regular fa-copy"></i><span>Copiar</span>
                             </button>
                         </div>
-                        <code class="searchable-text">Attack = 15 + (Strength × 1.5) + (Level - 1) + Gear Attack</code>
+                        <code class="searchable-text">Ataque físico = 15 + (Força × 1,5) + (Taijutsu × 0,35) + (Nível − 1) + Ataque dos itens</code>
                         <div class="copied-tooltip">Copiado!</div>
                     </div>
                     <div class="formula-box p-4 rounded-xl text-xs md:text-sm text-slate-200 overflow-x-auto shadow-inner">
@@ -420,11 +420,11 @@
                         <span>Fórmula de Dano e Crítico</span>
                     </h4>
                     <div class="bg-shinobi-900 p-3 rounded-lg font-mono text-xs text-red-300 border border-shinobi-700 searchable-text">
-                        Dano Bruto = Base Damage × (Attack / 15) × (1 + Rank × 0.12)<br><br>
+                        Dano Bruto = Dano base × (Ataque físico ou Poder elemental) / 15 × (1 + (Grau − 1) × 0,12)<br><br>
                         Dano Final = Crítico ? (Dano Bruto × Crit Damage) : Dano Bruto
                     </div>
                     <p class="text-xs text-slate-300 searchable-text">
-                        O taijutsu não devolve Chakra por acerto. A regeneração ocorre continuamente e cresce com o atributo Chakra e os equipamentos. O tempo de recuperação do combo é inversamente proporcional à velocidade de ataque.
+                        Ataque físico inclui Taijutsu e Ataque dos itens e serve ao combo e às técnicas físicas. Poder elemental = 15 + Chakra × 0,35 + (nível − 1), usado apenas pelos jutsus elementais. O taijutsu não devolve Chakra por acerto. A regeneração ocorre continuamente.
                     </p>
                 </div>
 
@@ -501,6 +501,7 @@
             <p class="text-slate-300 leading-relaxed searchable-text">
                 O universo shinobi de <strong class="text-white">Shinobi Online</strong> baseia-se em cinco elementos fundamentais dispostos em um circuito circular de afinidade e maestria (<strong class="text-white">Fogo ➔ Vento ➔ Raio ➔ Terra ➔ Água ➔ Fogo</strong>). Cada elemento possui oito técnicas divididas entre básico, intermediário, avançado e ultimate. Consulte o <a class="underline" href="07-grimorio-danos-e-comportamentos.md">grimório de combate</a> para ver a evolução nos cinco níveis.
             </p>
+            <p class="text-slate-300 leading-relaxed searchable-text">Na criação, o ninja pode escolher <strong>Taijutsu</strong> em vez de um elemento. Esse caminho começa com Punho Rápido e bloqueia os jutsus elementais. A nova aba Taijutsu do Grimório traz dez técnicas físicas e os Oito Portões; cada portão dá bônus temporário e consome vida por segundo. Veja <a class="underline" href="15-taijutsu-portoes.md">Taijutsu e Oito Portões</a> e a <a class="underline" href="14-projecao-progressao-niveis.md">projeção por nível</a>.</p>
 
             <!-- Elements Tabs Header -->
             <div class="flex flex-wrap gap-2 border-b border-shinobi-700 pb-4" id="element-tabs">

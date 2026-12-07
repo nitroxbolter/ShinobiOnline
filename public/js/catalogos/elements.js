@@ -70,6 +70,32 @@
       sound:({earth:'summon',wind:'dodge',lightning:'chakra'})[e.id]||e.id});
     skills[s.id]=s;
   });
+  const physical = [
+    {id:'tai-quick-punch',name:'Punho Rápido',symbol:'拳',level:1,mode:'fist',damage:22,chakraCost:5,cooldown:2.5,prep:.09,radius:60,offset:48,description:'Um soco frontal rápido que interrompe o avanço de inimigos comuns.'},
+    {id:'tai-rising-kick',name:'Chute Ascendente',symbol:'脚',level:3,mode:'fist',damage:31,chakraCost:7,cooldown:4,prep:.15,radius:76,offset:64,lift:.5,description:'Chute frontal que lança inimigos comuns para cima.'},
+    {id:'tai-sweep',name:'Rasteira Circular',symbol:'旋',level:6,mode:'ring',damage:25,chakraCost:8,cooldown:5,prep:.18,radius:104,stagger:.45,visualShape:'fist',description:'Varre os inimigos próximos e os desequilibra.'},
+    {id:'tai-rush',name:'Investida Relâmpago',symbol:'疾',level:10,mode:'dash',damage:37,chakraCost:10,cooldown:6,prep:.12,radius:52,range:320,pulses:1,description:'Avança através da linha inimiga e acerta os alvos no caminho.'},
+    {id:'tai-heavy-fist',name:'Punho Demolidor',symbol:'破',level:15,mode:'fist',damage:48,chakraCost:12,cooldown:7,prep:.27,radius:88,offset:68,push:92,description:'Golpe pesado frontal com forte repulsão.'},
+    {id:'tai-aerial-combo',name:'Combo Aéreo',symbol:'昇',level:20,mode:'fist',damage:19,chakraCost:14,cooldown:8,prep:.18,radius:90,offset:65,pulses:3,interval:.16,lift:.35,description:'Três golpes consecutivos que mantêm o alvo suspenso.'},
+    {id:'tai-cyclone-kick',name:'Furacão de Chutes',symbol:'風',level:30,mode:'ring',damage:15,chakraCost:18,cooldown:10,prep:.22,radius:125,pulses:5,interval:.13,visualShape:'vortex',description:'Cinco chutes giratórios atingem os inimigos ao redor.'},
+    {id:'tai-shadow-step',name:'Passo das Sombras',symbol:'瞬',level:40,mode:'dash',damage:54,chakraCost:20,cooldown:11,prep:.10,radius:65,range:430,pulses:1,stagger:.5,description:'Atravessa rapidamente os inimigos e os desequilibra.'},
+    {id:'tai-primary-lotus',name:'Lótus Primária',symbol:'蓮',level:55,mode:'fist',damage:78,chakraCost:27,cooldown:15,prep:.34,radius:115,offset:78,lift:.8,description:'Sequência concentrada que lança o alvo e causa alto dano.'},
+    {id:'tai-hidden-lotus',name:'Lótus Oculta',symbol:'極',level:75,mode:'ring',damage:32,chakraCost:38,cooldown:22,prep:.42,radius:165,pulses:4,interval:.18,stagger:.7,visualShape:'vortex',description:'Finalização em quatro impactos contra todos os alvos próximos.'},
+  ];
+  const gateNames=['Abertura','Cura','Vida','Dor','Limite','Visão','Maravilha','Morte'];
+  const gateLevels=[5,10,20,30,45,60,75,100];
+  const gates=gateNames.map((name,i)=>({id:`tai-gate-${i+1}`,name:`${i+1}º Portão: ${name}`,symbol:String(i+1),element:'taijutsu',gate:i+1,
+    color:'#ec8273',tier:Math.min(4,1+Math.floor(i/2)),level:gateLevels[i],mode:'gate',damage:0,chakraCost:0,
+    cooldown:26+i*5,prep:.18,duration:12-i*.45,physicalBonus:+(.08+i*.08).toFixed(2),speedBonus:+(.03+i*.04).toFixed(2),
+    healthDrain:+(.005*(i+1)).toFixed(3),
+    description:`Abre o ${i+1}º portão por ${+(12-i*.45).toFixed(1)} s: aumenta dano físico e velocidade, mas consome ${+(.5*(i+1)).toFixed(1)}% da vida máxima por segundo. Substitui qualquer portão já aberto.`,
+    prerequisite:i?`tai-gate-${i}`:null,prepare:'hand',pose:'hand',sound:'chakra'}));
+  physical.forEach((s,i)=>Object.assign(s,{element:'taijutsu',color:'#dfba76',tier:Math.min(4,1+Math.floor(i/3)),
+    prerequisite:i ? physical[Math.max(0,i-2)].id : null,prepare:'hand',pose:i%3===1?'kick':'combo',sound:i%3===1?'kick':'swing',
+    range:s.range||190,pulses:s.pulses||1,interval:s.interval||.18,mastery:{damage:Math.round(s.damage*1.15)}}));
+  const taijutsu={id:'taijutsu',name:'Taijutsu',style:'Taijutsu',color:'#dfba76',skills:[...physical,...gates]};
+  byElement.taijutsu=taijutsu;
+  for(const skill of taijutsu.skills) skills[skill.id]=skill;
   const cache=new Map();
   function ranked(id,rank=1) {
     if(!skills[id]) return null;
@@ -104,17 +130,23 @@
     return reachable;
   }
   function elementRequirement(state,id) {
+    if(state.baseElement==='taijutsu')return 'Ninjas de Taijutsu não aprendem jutsus elementais.';
     if (!byElement[id] || state.learnedElements.includes(id)) return 'Elemento indisponível.';
     if (!reachableElements(state).has(id)) return 'Aprenda primeiro um elemento vizinho na roda.';
     const requiredLevel=elementUnlockLevels[state.learnedElements.length] ?? Infinity;
     return state.level < requiredLevel ? 'Requer ninja nível '+requiredLevel+' para aprender outro elemento.' : '';
   }
   function trainingRequirement(state, skill) {
+    if(skill.element==='taijutsu'){
+      if(state.level<skill.level)return 'Requer ninja nível '+skill.level+'.';
+      if(skill.prerequisite&&!state.skillRanks[skill.prerequisite])return 'Aprenda '+skills[skill.prerequisite].name+' primeiro.';
+      return '';
+    }
     if (!state.learnedElements.includes(skill.element)) return elementRequirement(state,skill.element) || 'Aprenda '+byElement[skill.element].style+'.';
     if (state.skillRanks[skill.id]) return '';
     if (skill.prerequisite && !state.skillRanks[skill.prerequisite]) return 'Aprenda '+skills[skill.prerequisite].name+' primeiro.';
     return state.level < skill.level ? 'Requer ninja nível '+skill.level+'.' : '';
   }
-  const catalog={elements,byElement,skills,ranked,categories,circuit,adjacent,reachableElements,elementRequirement,elementUnlockLevels,trainingRequirement,pointsPerLevel:5,elementCost:5,rankCap:5};
+  const catalog={elements,byElement,skills,ranked,categories,circuit,adjacent,reachableElements,elementRequirement,elementUnlockLevels,trainingRequirement,taijutsu,physical,gates,pointsPerLevel:5,elementCost:5,rankCap:5};
   if(typeof module==='object')module.exports=catalog;else window.ShinobiElements=catalog;
 })();

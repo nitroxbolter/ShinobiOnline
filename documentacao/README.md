@@ -34,6 +34,8 @@ Bem-vindo à documentação técnica e de design do **Shinobi Online** (desenvol
     - Comandos, estados e quadros das versões normal e variante.
 14. **[Projeção de progressão por nível](14-projecao-progressao-niveis.md)**
     - Pontos de habilidade e atributos, elementos, jutsus e custos nos níveis 5, 10, 20, 30, 50, 75 e 100.
+15. **[Taijutsu e Oito Portões](15-taijutsu-portoes.md)**
+    - Caminho inicial, dez técnicas físicas, desbloqueio sequencial dos portões, bônus e custo de vida por segundo.
 
 ---
 

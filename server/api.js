@@ -116,7 +116,7 @@ async function createApi(dataDir) {
           areas: config.areas.map(map => ({ id: map.id, name: map.name, parent: map.parent, labels: map.labels, rooms: map.rooms.length })),
           difficulties: config.difficulties,
           chakra: config.chakra,
-          skills: Object.values(elements.skills).map(skill => ({ id: skill.id, name: skill.name, element: skill.element,
+          skills: Object.values(elements.skills).filter(skill => skill.element !== 'taijutsu').map(skill => ({ id: skill.id, name: skill.name, element: skill.element,
             effects: skillEffects(skill), description: skill.description, tier: skill.tier, damage: skill.damage, cooldown: skill.cooldown, chakraCost: skill.chakraCost })),
           items: database.items.map(item => ({ id: item.id, name: item.name, category: item.category, family: item.family,
             rarity: item.rarity, requiredLevel: item.requiredLevel, price: item.price, stats: item.stats, asset: item.asset })),

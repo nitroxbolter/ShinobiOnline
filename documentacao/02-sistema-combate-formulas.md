@@ -12,20 +12,22 @@ Cada nível concede cinco pontos de atributo, independentes dos pontos do Grimó
 
 | Atributo | Ganho por ponto | Fórmula adicional |
 |---|---:|---|
-| Taijutsu | +0,35 de ataque | Ataque = 15 + Força antiga × 1,5 + Taijutsu × 0,35 + (nível − 1) + equipamento |
-| Chakra | +3 de Chakra máximo e +0,01 de regeneração por segundo | Chakra máximo = 50 + Chakra × 3; regeneração normal = 2 + Chakra × 0,01 + equipamento |
+| Taijutsu | +0,35 de ataque físico | Ataque físico = 15 + Força antiga × 1,5 + Taijutsu × 0,35 + (nível − 1) + equipamento |
+| Chakra | +3 de Chakra máximo, +0,01 de regeneração por segundo e +0,35 de poder elemental | Chakra máximo = 50 + Chakra × 3; regeneração normal = 2 + Chakra × 0,01 + equipamento; poder elemental = 15 + Chakra × 0,35 + (nível − 1) |
 | Defesa | +0,4 de defesa | Defesa = 5 + Defesa antiga × 1,1 + Defesa × 0,4 + (nível − 1) × 0,25 + equipamento |
 | Agilidade | +0,4% de velocidade de movimento e combo | Movimento = max(0,75; 1 + Agilidade × 0,004 + velocidade do equipamento). Combo = max(0,75; 1 + velocidade de ataque antiga × 0,025 + Agilidade × 0,004 + velocidade do equipamento) |
 
 Com 50 pontos em Agilidade, o ganho dos atributos é +20%, antes dos itens. Não há teto superior de velocidade; o limite inferior do multiplicador é 0,75. A redução de dano recebido usa defesa × 4 / (100 + defesa × 4), de modo que cada novo ponto de defesa tem retorno menor conforme o personagem fica mais resistente.
 
-O resumo mostra o aumento percentual do ataque em relação ao valor base 15, a redução efetiva de dano, a velocidade total e o Chakra máximo. Taijutsu afeta golpes básicos e jutsus. Agilidade afeta movimento, ataques básicos e a recuperação do combo.
+O resumo separa ataque físico e poder elemental. Taijutsu e o ataque dos itens afetam somente combo básico e técnicas de Taijutsu. O atributo Chakra aumenta o dano dos jutsus elementais, além do recurso máximo e da regeneração. Agilidade afeta movimento, ataques básicos e a recuperação do combo.
 
 Os atributos efetivos do ninja na arena são calculados combinando os bônus fixos de nível, a distribuição de pontos de atributos nos melhoramentos de base e os bônus somados de todos os itens equipados:
 
 $$\text{Max HP} = 100 + (\text{Vitality} \times 12) + ((\text{Level} - 1) \times 8) + \text{Gear HP}$$
 
 $$\text{Attack} = 15 + (\text{Strength} \times 1.5) + (\text{Taijutsu} \times 0.35) + (\text{Level} - 1) + \text{Gear Attack}$$
+
+$$\text{Elemental Power} = 15 + (\text{Chakra Attribute} \times 0.35) + (\text{Level} - 1)$$
 
 $$\text{Defense} = 5 + (\text{Defense Stat} \times 1.1) + (\text{Defense Attribute} \times 0.4) + ((\text{Level} - 1) \times 0.25) + \text{Gear Defense}$$
 
@@ -43,9 +45,11 @@ $$\text{Attack Speed Multiplier} = \max\left(0.75, \, 1 + (\text{Attack Speed St
 
 ## 2. Fórmulas de Dano e Golpes
 
-Quando o jogador realiza um ataque físico básico ou lança um jutsu elemental, o dano final desferido contra o inimigo é computado pela seguinte função de cálculo:
+O dano final usa **Ataque físico** para combo básico e técnicas de Taijutsu, e **Poder elemental** para jutsus elementais. Assim, pontos em Taijutsu ou itens com Ataque não aumentam jutsus elementais; pontos em Chakra não aumentam golpes físicos.
 
-$$\text{Dano Bruto} = \text{Base Damage do Ataque} \times \left(\frac{\text{Attack Total}}{15}\right) \times \left(1 + \max(0, \text{Skill Rank} - 1) \times 0.12\right)$$
+$$\text{Dano Bruto} = \text{Dano base} \times \left(\frac{\text{Ataque físico ou Poder elemental}}{15}\right) \times \left(1 + \max(0, \text{Grau da técnica} - 1) \times 0.12\right)$$
+
+Enquanto um dos Oito Portões está aberto, o ataque físico é multiplicado por `1 + bônus físico do portão`; velocidade de corrida e combo recebem o bônus de velocidade do portão. O custo de vida é `vida máxima × taxa do portão × segundos`, continuamente, até o portão fechar. A vida não cai abaixo de 1 apenas pelo custo do portão. Veja [Taijutsu e Oito Portões](15-taijutsu-portoes.md).
 
 $$\text{Dano Final} = \begin{cases} 
 \text{Dano Bruto} \times \text{Critical Damage} & (\text{se } \text{Random} < \text{Critical Rate}) \\ 

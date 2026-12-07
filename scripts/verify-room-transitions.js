@@ -1,7 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { createProfile } = require('../server/profile');
-const { createRun } = require('../server/combat');
+const { createRun, creatureCatalog } = require('../server/combat');
+const { areas } = require('../public/js/catalogos/journey');
 
 function newRun(stage = 0) {
   const profile = createProfile(null, () => {});
@@ -84,4 +85,12 @@ for (let room = 0; room < roomCount; room++) {
   crossExit(bossRun, .5);
 }
 assert.equal(bossRun.snapshot(0).result.won, true);
-console.log('Saída manual, fade, três salas, vitória final e divisões 1+3/2+2/3+1: OK.');
+const locations = creatureCatalog();
+for (const creature of locations) {
+  assert.equal(creature.mapIds.length, creature.maps.length);
+  for (let i=0;i<creature.mapIds.length;i++)
+    assert.equal(areas.find(area=>area.id===creature.mapIds[i])?.name, creature.maps[i]);
+}
+assert.ok(locations.find(creature=>creature.id==='leaf').mapIds.includes('leaf'));
+assert.ok(locations.find(creature=>creature.id==='zetsu-hunter').mapIds.includes('war'));
+console.log('Saída manual, fade, três salas, divisões 1+3/2+2/3+1 e locais das criaturas: OK.');

@@ -4,7 +4,8 @@
   const catalog = window.ShinobiElements;
   const save = window.RPGSaveSystem;
   const icon = skill => window.ElementalArt.icon(skill);
-  let selectedId, activeSlot = null, busy = false;
+  let selectedId, activeSlot = null, busy = false, school = 'elemental';
+  let selectedElementId, selectedPhysicalId;
 
   function point(angle, radius) {
     const radians = angle * Math.PI / 180;
@@ -60,27 +61,44 @@
   function detail(state, skill) {
     const element = catalog.byElement[skill.element], rank = state.skillRanks[skill.id] || 0;
     const stats = catalog.ranked(skill.id, rank || 1);
-    const known = state.learnedElements.includes(element.id);
+    const physical = skill.element === 'taijutsu';
+    const known = physical || state.learnedElements.includes(element.id);
     const elementGate = known ? '' : catalog.elementRequirement(state, element.id);
     const reason = catalog.trainingRequirement(state, skill);
-    const canTrain = !reason && rank < catalog.rankCap && state.skillPoints > 0;
-    const pips = Array.from({length:catalog.rankCap}, (_,i) => `<i class="${i < rank ? 'filled' : ''}"></i>`).join('');
+    const cap = skill.gate ? 1 : catalog.rankCap;
+    const canTrain = !reason && rank < cap && state.skillPoints > 0;
+    const pips = Array.from({length:cap}, (_,i) => `<i class="${i < rank ? 'filled' : ''}"></i>`).join('');
     const hint = !known ? (elementGate || `Aprender ${element.style} libera ${element.skills[0].name}.`)
-      : reason || (rank === catalog.rankCap ? 'Domínio máximo alcançado.' : !state.skillPoints ? 'Ganhe pontos ao subir de nível.' : '');
+      : reason || (rank === cap ? 'Domínio máximo alcançado.' : !state.skillPoints ? 'Ganhe pontos ao subir de nível.' : '');
     const action = known ? `<button class="seal-invest" data-action="upgradeSkill" data-id="${skill.id}" ${canTrain ? '' : 'disabled'}>${rank ? 'Melhorar' : 'Aprender'} · 1 ponto</button>`
       : `<button class="seal-invest" data-action="learnElement" data-id="${element.id}" ${!elementGate && state.skillPoints >= catalog.elementCost ? '' : 'disabled'}>Aprender ${element.style} · ${catalog.elementCost} pontos</button>`;
     return `<aside class="seal-detail" style="--ink:${element.color}">
       <header class="seal-detail-head">
         <img class="seal-art" src="${icon(skill)}" alt="">
-        <div><small>${element.style} · ${catalog.categories[skill.tier - 1]}</small><h3>${skill.name}</h3></div>
+        <div><small>${physical ? (skill.gate ? 'Oito Portões' : 'Taijutsu') : element.style} · Nível ${skill.level}</small><h3>${skill.name}</h3></div>
       </header>
       <p>${skill.description}</p>
-      <div class="seal-mastery"><span>Grau ${rank}/${catalog.rankCap}</span><div>${pips}</div></div>
-      <dl><div><dt>Chakra</dt><dd>${stats.chakraCost}</dd></div><div><dt>Recarga</dt><dd>${stats.cooldown} s</dd></div></dl>
+      <div class="seal-mastery"><span>Grau ${rank}/${cap}</span><div>${pips}</div></div>
+      <dl><div><dt>Chakra</dt><dd>${stats.chakraCost}</dd></div><div><dt>Recarga</dt><dd>${stats.cooldown} s</dd></div>${physical ? `<div><dt>${skill.gate ? 'Bônus físico' : 'Dano base'}</dt><dd>${skill.gate ? '+'+Math.round(skill.physicalBonus*100)+'%' : stats.damage}</dd></div>` : ''}</dl>
+      ${skill.gate ? `<p class="seal-hint">Duração ${stats.duration.toFixed(1)} s · Velocidade +${Math.round(stats.speedBonus*100)}% · Vida −${(stats.healthDrain*100).toFixed(1)}%/s</p>` : ''}
       ${hint ? `<p class="seal-hint">${hint}</p>` : ''}
       ${action}${rank && !reason ? `<div class="seal-equip"><small>Equipar no atalho</small><div>${state.loadout.map((id, i) =>
         `<button data-action="equipSkill" data-id="${skill.id}" data-slot="${i+1}" aria-label="Equipar ${skill.name} no atalho ${i+1}" aria-pressed="${id === skill.id}" ${id === skill.id ? 'disabled' : ''}>${i+1}</button>`).join('')}</div></div>` : ''}
     </aside>`;
+  }
+
+  function taijutsuTree(state) {
+    const card = skill => {
+      const rank = state.skillRanks[skill.id] || 0;
+      const reason = catalog.trainingRequirement(state, skill);
+      const chosen = selectedId === skill.id;
+      return `<button type="button" class="tai-card ${rank ? 'known' : reason ? 'locked' : 'open'}" data-action="select" data-id="${skill.id}" aria-pressed="${chosen}" title="${reason || skill.description}">
+        <img src="${icon(skill)}" alt=""><strong>${skill.name}</strong><small>${rank ? skill.gate ? 'Aberto' : `Grau ${rank}/5` : `Nível ${skill.level}`}</small></button>`;
+    };
+    return `<div class="tai-tree"><header><span class="eyebrow">COMBATE CORPORAL</span><h3>Técnicas de Taijutsu</h3><p>Aprenda por pontos, melhore até o grau 5 e equipe nos atalhos.</p></header>
+      <div class="tai-card-grid">${catalog.physical.map(card).join('')}</div>
+      <header><span class="eyebrow">CAMINHO DOS PORTÕES</span><h3>Os Oito Portões</h3><p>Abra em sequência. Cada portão custa um ponto; o efeito dura alguns segundos em combate.</p></header>
+      <div class="tai-card-grid tai-gates">${catalog.gates.map(card).join('')}</div></div>`;
   }
 
   function shortcuts(state) {
@@ -97,7 +115,7 @@
     const starter = catalog.byElement[state.baseElement]?.skills[0].id;
     const invested = state.learnedElements.length > 1 || Object.entries(state.skillRanks).some(([id, rank]) => id !== starter || rank > 1);
     const reset = `<button type="button" class="seal-reset" data-action="resetSkills" data-id="points" ${invested ? '' : 'disabled'}>Resetar pontos</button>`;
-    return `<div class="seal-shortcuts" role="group" aria-label="Atalhos de jutsus">${buttons.join('')}${reset}</div>`;
+    return `<div class="seal-shortcuts" role="group" aria-label="Atalhos de técnicas">${buttons.join('')}${reset}</div>`;
   }
 
   function shortcutPicker(state) {
@@ -123,11 +141,17 @@
   }
 
   function render(state) {
+    if (state.baseElement === 'taijutsu') school = 'taijutsu';
     if (!selectedId) selectedId = catalog.byElement[state.baseElement || 'fire'].skills[0].id;
+    if (state.baseElement === 'taijutsu' && catalog.skills[selectedId]?.element !== 'taijutsu') selectedId = catalog.physical[0].id;
     const skill = catalog.skills[selectedId];
     const focus = book.contains(document.activeElement) ? document.activeElement.dataset : null;
     document.getElementById('skill-points').textContent = state.skillPoints;
-    book.innerHTML = `<div class="seal-layout">${shortcuts(state)}${wheel(state, skill)}${shortcutPicker(state)}
+    book.innerHTML = `<div class="grimoire-tabs" role="tablist" aria-label="Tipos de técnicas">
+      <button type="button" role="tab" data-action="school" data-id="elemental" aria-selected="${school === 'elemental'}" ${state.baseElement === 'taijutsu' ? 'disabled title="Bloqueado para ninjas de Taijutsu"' : ''}>Ninjutsu Elemental</button>
+      <button type="button" role="tab" data-action="school" data-id="taijutsu" aria-selected="${school === 'taijutsu'}">Taijutsu</button>
+      ${state.baseElement === 'taijutsu' ? '<small>Jutsus elementais bloqueados neste caminho.</small>' : ''}</div>
+      <div class="seal-layout ${school === 'taijutsu' ? 'tai-layout' : ''}">${shortcuts(state)}${school === 'taijutsu' ? taijutsuTree(state) : wheel(state, skill)}${shortcutPicker(state)}
       ${activeSlot === null ? detail(state, skill) : ''}</div>`;
     if (focus?.action) {
       const target = book.querySelector(`[data-action="${focus.action}"][data-id="${focus.id}"]:not(:disabled)`)
@@ -166,13 +190,26 @@
       (firstOption || picker.querySelector('.seal-picker-close')).focus({preventScroll:true});
       return;
     }
+    if (action === 'school') {
+      if (save.get().baseElement === 'taijutsu' && id === 'elemental') return;
+      if (school !== id) {
+        if (school === 'taijutsu') selectedPhysicalId = selectedId;
+        else selectedElementId = selectedId;
+        school = id;
+        selectedId = id === 'taijutsu' ? selectedPhysicalId || catalog.physical[0].id
+          : selectedElementId || catalog.byElement[save.get().baseElement || 'fire'].skills[0].id;
+      }
+      activeSlot = null;
+      render(save.get());
+      return;
+    }
     if (action === 'select' || action === 'tab') {
       activeSlot = null;
       selectedId = action === 'tab' ? catalog.byElement[id].skills[0].id : id;
       render(save.get());
       return;
     }
-    if (action === 'resetSkills' && !window.confirm('Devolver os pontos investidos e fechar os outros elementos? Apenas o primeiro jutsu do elemento inicial ficará no grau 1 e equipado.')) return;
+    if (action === 'resetSkills' && !window.confirm('Devolver os pontos investidos em jutsus, Taijutsu e portões? Apenas o primeiro jutsu do elemento inicial ficará no grau 1 e equipado.')) return;
     busy = true;
     const slot = activeSlot;
     try {
@@ -181,11 +218,14 @@
       if (!result.ok) window.RPG.showMessage(result.reason);
       else if (action === 'resetSkills') {
         activeSlot = null;
-        selectedId = catalog.byElement[save.get().baseElement].skills[0].id;
+        school = save.get().baseElement === 'taijutsu' ? 'taijutsu' : 'elemental';
+        selectedElementId = selectedId = catalog.byElement[save.get().baseElement].skills[0].id;
+        selectedPhysicalId = null;
         window.RPG.showMessage(`${result.refunded} ponto(s) devolvido(s).`);
       }
       else if (action === 'equipSkill' && slot !== null) {
         selectedId = id;
+        school = catalog.skills[id]?.element === 'taijutsu' ? 'taijutsu' : 'elemental';
         activeSlot = null;
       }
     } finally {

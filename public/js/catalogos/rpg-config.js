@@ -28,8 +28,8 @@
     chakra: { max: 50, regenPerSecond: 2, crouchRegenPerSecond: 8 },
     attributePointsPerLevel: 5,
     attributes: Object.freeze({
-      taijutsu: { label: 'Taijutsu', description: 'Aumenta Ataque e o dano dos golpes e jutsus.' },
-      chakra: { label: 'Chakra', description: 'Aumenta o chakra máximo e a regeneração por segundo.' },
+      taijutsu: { label: 'Taijutsu', description: 'Aumenta o dano do combo básico e das técnicas de Taijutsu.' },
+      chakra: { label: 'Chakra', description: 'Aumenta chakra máximo, regeneração e dano dos jutsus elementais.' },
       defense: { label: 'Defesa', description: 'Reduz o dano recebido.' },
       agility: { label: 'Agilidade', description: 'Acelera o combo do taijutsu e o movimento.' },
     }),

@@ -50,7 +50,7 @@ Incomum vale um grau, raro vale dois, épico vale três e lendário vale quatro.
 
 ### Drops por criatura
 
-Em **Desenvolvedor → Criaturas**, selecione a espécie e abra **Editar drops desta criatura** no servidor local. A ficha controla a lista de equipamentos e a chance por abate. O jogo escolhe um único item com pesos iguais entre os marcados. Desmarcar todos desativa as entregas daquela espécie. O grau de raridade do drop é sorteado separadamente. As alterações ficam em `data/creature-loot.json` na instalação padrão.
+Em **Desenvolvedor → Criaturas**, filtre por local para ver as espécies presentes em cada região; a lista também mostra os locais de cada criatura. Selecione a espécie e abra **Editar drops desta criatura** no servidor local. A ficha controla a lista de equipamentos e a chance por abate. O jogo escolhe um único item com pesos iguais entre os marcados. Desmarcar todos desativa as entregas daquela espécie. O grau de raridade do drop é sorteado separadamente. As alterações ficam em `data/creature-loot.json` na instalação padrão.
 
 ---
 

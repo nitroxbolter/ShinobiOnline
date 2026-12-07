@@ -6,6 +6,7 @@
   const roomSelect = $('dev-room');
   const difficultySelect = $('dev-difficulty');
   const creatureList = $('dev-creatures');
+  const creatureArea = $('dev-creature-area');
   const canvas = $('dev-size-grid');
   const ctx = canvas.getContext('2d');
   const routeSelect = $('dev-route');
@@ -128,15 +129,22 @@
   });
 
   function renderCatalog(data) {
-    $('dev-creature-count').textContent = '(' + data.creatures.length + ')';
-    creatureList.innerHTML = data.creatures.map(c => `<button type="button" data-creature="${c.id}"><strong>${c.name}</strong><span>${c.boss ? 'Chefe' : c.heavy ? 'Pesada' : 'Comum'} · HP ${c.hp}</span></button>`).join('');
-    showCreature(selectedCreature || data.creatures[0].id);
+    creatureArea.replaceChildren(new Option('Todos os locais','all'), ...data.areas.map(area => new Option(area.name,area.id)));
+    renderCreatureList();
     $('dev-items').innerHTML = data.items.map(i => itemCard(i, [db.families.find(f => f.id === i.family)?.label || i.family, db.rarity[i.rarity].label, 'Nível ' + i.requiredLevel, i.price + ' ◆',
       ...Object.entries(i.stats).map(([k,n]) => labels[k] + ' ' + value(k,n))].join(' · '))).join('');
     $('dev-jutsus').innerHTML = data.skills.map(s => `<article class="dev-item"><img loading="lazy" src="${window.ElementalArt.icon(window.ShinobiElements.skills[s.id])}" alt=""><div><strong>${s.name}</strong><small>${s.description}</small><span>Dano ${s.damage} · Recarga ${s.cooldown}s · Chakra ${s.chakraCost}</span>${s.effects.map(id => data.effects[id].name).join(' · ')}</div></article>`).join('');
     $('dev-effects').innerHTML = Object.entries(data.effects).map(([id,e]) => `<article class="dev-item"><div><strong>${e.name}</strong><span>${e.description}</span><small>Jutsus: ${data.skills.filter(s => s.effects.includes(id)).map(s => s.name).join(', ')}</small><small>Criaturas: ${data.creatures.filter(c => c.effect === id).map(c => c.name).join(', ')}</small></div></article>`).join('');
     $('dev-specials').innerHTML = `<table class="dev-table"><thead><tr><th>Atributo</th>${db.qualities.map(q => '<th>' + db.rarity[q].label + '</th>').join('')}</tr></thead><tbody>${Object.values(db.affixes).map(a =>
       `<tr><th>${labels[a.stat]}</th>${db.qualities.map((_,rank) => '<td>' + (rank >= (a.minRank || 1) ? '+' + value(a.stat, a.value * rank) : '—') + '</td>').join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
+  function renderCreatureList() {
+    if (!catalog) return;
+    const filtered = catalog.creatures.filter(c => creatureArea.value === 'all' || c.mapIds.includes(creatureArea.value));
+    $('dev-creature-count').textContent = `(${filtered.length} / ${catalog.creatures.length})`;
+    creatureList.innerHTML = filtered.map(c => `<button type="button" data-creature="${c.id}"><strong>${c.name}</strong><span>${c.boss ? 'Chefe' : c.heavy ? 'Pesada' : 'Comum'} · HP ${c.hp} · ${c.maps.join(', ') || 'Sem local'}</span></button>`).join('') || '<p>Nenhuma criatura neste local.</p>';
+    showCreature(filtered.some(c => c.id === selectedCreature) ? selectedCreature : filtered[0]?.id);
   }
 
   function updatePhaseOptions() {
@@ -176,7 +184,7 @@
         difficultySelect.replaceChildren(...data.difficulties.map((d,i) => new Option(d.name,i)));
         updatePhaseOptions();
         renderCatalog(data);
-      }
+      } else renderCreatureList();
       renderWaves(data);
       $('dev-summary').textContent = '';
     } catch (error) {
@@ -192,9 +200,10 @@
     const button = event.target.closest('[data-creature]');
     if (button) showCreature(button.dataset.creature);
   });
+  creatureArea.addEventListener('change', renderCreatureList);
   $('dev-waves').addEventListener('click', event => {
     const button = event.target.closest('[data-inspect]');
-    if (button) { openTab('creatures'); showCreature(button.dataset.inspect); }
+    if (button) { creatureArea.value = 'all'; renderCreatureList(); openTab('creatures'); showCreature(button.dataset.inspect); }
   });
   let trainingBusy = false;
   function renderTraining() {

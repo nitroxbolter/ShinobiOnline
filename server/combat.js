@@ -4,7 +4,8 @@ const config = require('../public/js/catalogos/rpg-config');
 const { regionalLoadout } = require('./regional-combat');
 const { encounterPlan } = require('../public/js/catalogos/journey');
 const database = require('../public/js/catalogos/item-database');
-const { ranked } = require('../public/js/catalogos/elements');
+const elements = require('../public/js/catalogos/elements');
+const { ranked } = elements;
 const { createJutsuEngine } = require('./jutsu-engine');
 const { rules, lootTable } = require('./creature-rules');
 const { effects, inflictOnPlayer } = require('./elemental-status');
@@ -230,6 +231,7 @@ function createRun(profile, mission, difficultyIndex) {
       backDashRemaining: 0, backDashDirection: 0, backDashFacing: 1, backDashReadyAt: 0,
       comboSequence: null, comboRecoveryUntil: 0,
       ninjaAction: null, ninjaRunTime: 0, ninjaCrouch: 0,
+      gateNumber: 0, gateUntil: 0, gatePhysical: 1, gateSpeed: 1, gateDrain: 0, gateDrainTick: 0,
       anim: 0, skillReadyAt: [0, 0, 0, 0], potionReadyAt: 0,
     };
   }
@@ -365,14 +367,16 @@ function createRun(profile, mission, difficultyIndex) {
     if (gameState !== 'playing' || player.backDashRemaining > 0 || now < player.nextAttackAt) return;
     player.nextAttackAt = Infinity;
     player.comboRecoveryUntil = 0;
-    const rate = baseComboRate * profile.combatStats().attackSpeedMultiplier;
+    const rate = baseComboRate * profile.combatStats().attackSpeedMultiplier * player.gateSpeed;
     player.comboSequence = { nextIndex: 0, nextAt: now + 100 / rate, startAt: now, rate, facing: player.facing };
   }
 
   function rollDamage(type, baseDamage, stats) {
     const skillBonus = 1 + Math.max(0, (profile.data.skillRanks[type] || 1) - 1) * .12;
     const critical = Math.random() < stats.critical;
-    const amount = Math.max(1, Math.round(baseDamage * (stats.attack / 15) * skillBonus * (critical ? stats.criticalDamage : 1)));
+    const physical = !elements.skills[type] || elements.skills[type].element === 'taijutsu';
+    const power = physical ? stats.attack * player.gatePhysical : stats.elementalPower;
+    const amount = Math.max(1, Math.round(baseDamage * (power / 15) * skillBonus * (critical ? stats.criticalDamage : 1)));
     return { amount, critical };
   }
 
@@ -464,7 +468,15 @@ function createRun(profile, mission, difficultyIndex) {
 
   function castNinjaAction(action, move) {
     action.emitted = 1;
-    magic.cast(move, action.facing);
+    if (move.mode === 'gate') {
+      player.gateNumber = move.gate;
+      player.gateUntil = clock + move.duration;
+      player.gatePhysical = 1 + move.physicalBonus;
+      player.gateSpeed = 1 + move.speedBonus;
+      player.gateDrain = move.healthDrain;
+      player.gateDrainTick = clock + 1;
+      burst(player.x, player.y + player.h * .5, move.color, 18, 130);
+    } else magic.cast(move, action.facing);
     emit('audio', move.sound);
     if (move.tier === 4) { shakeScreen(); burst(player.x, player.y + 45, move.color, 22, 180); }
   }
@@ -549,7 +561,17 @@ function createRun(profile, mission, difficultyIndex) {
     if (crouching) speedFactor = 0;
     else if (player.ninjaAction) speedFactor = player.grounded ? 0 : .35;
     else if (player.grounded && player.ninjaRunTime < .26) speedFactor = .6;
-    player.vx = axis * player.speed * speedFactor * (clock < player.slowUntil ? .55 : 1);
+    if (player.gateNumber && clock >= player.gateUntil) {
+      player.gateNumber = 0; player.gatePhysical = 1; player.gateSpeed = 1; player.gateDrain = 0;
+    }
+    if (player.gateNumber) {
+      player.hp = Math.max(1, player.hp - player.maxHp * player.gateDrain * dt);
+      if (clock >= player.gateDrainTick) {
+        player.gateDrainTick += 1;
+        floaters.push({x:player.x,y:player.y-14,text:`−${Math.ceil(player.maxHp*player.gateDrain)} HP · portão`,color:'#f59c8c',life:.8});
+      }
+    }
+    player.vx = axis * player.speed * player.gateSpeed * speedFactor * (clock < player.slowUntil ? .55 : 1);
     if (dashing) {
       player.vx = player.backDashDirection * backDash.speed * (clock < player.slowUntil ? .55 : 1);
       player.facing = player.backDashFacing;
@@ -845,6 +867,7 @@ function creatureCatalog(areaIndex = 0, difficultyIndex = 0, roomIndex = 0, loot
     const art = custom?.art || id;
     const type = { ...enemyTypes[art], ...custom };
     const stats = enemyCombatStats(type, area, difficulty, roomIndex);
+    const locations = config.areas.filter(map => map.id === 'war' ? (id.startsWith('zetsu-') || id === 'madara') : map.rooms.some(room => room.includes(id)) || map.hardEnemies?.includes(id));
     return {
       id, name: type.name || creatureNames[id] || id, art, filter: type.filter || 'none',
       boss: Boolean(type.boss), heavy: Boolean(type.heavy),
@@ -855,7 +878,7 @@ function creatureCatalog(areaIndex = 0, difficultyIndex = 0, roomIndex = 0, loot
       attackDuration: (type.boss ? Math.max(type.impactAt, .85) + .4 : type.attackDuration) / pace,
       recovery: type.recovery / pace,
       projectileSpeed: (type.projectileSpeed || 0) * pace, dashSpeed: (type.dashSpeed || 0) * pace,
-      maps: config.areas.filter(map => map.id === 'war' ? (id.startsWith('zetsu-') || id === 'madara') : map.rooms.some(room => room.includes(id)) || map.hardEnemies?.includes(id)).map(map => map.name),
+      maps: locations.map(map => map.name), mapIds: locations.map(map => map.id),
     };
   });
 }
