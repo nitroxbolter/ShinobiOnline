@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -104,6 +105,14 @@ internal static class ServerToggle
                     return;
                 }
 
+                if (ShinobiAlreadyRunning())
+                {
+                    Process.Start(new ProcessStartInfo("http://localhost:3000/") { UseShellExecute = true });
+                    MessageBox.Show("O servidor Shinobi já está aberto. O jogo foi aberto no navegador.\n\nPara encerrá-lo, feche o processo que iniciou o servidor.",
+                        "Servidor Shinobi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
                 string node = FindNode();
                 if (node == null)
                 {
@@ -197,6 +206,26 @@ internal static class ServerToggle
             if (File.Exists(stateFile)) File.Delete(stateFile);
         }
         return true;
+    }
+
+    private static bool ShinobiAlreadyRunning()
+    {
+        try
+        {
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:3000/api/profile");
+            request.Method = "GET";
+            request.Timeout = 1500;
+            request.ReadWriteTimeout = 1500;
+            using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
+            using (StreamReader reader = new StreamReader(response.GetResponseStream()))
+            {
+                if (response.StatusCode != HttpStatusCode.OK) return false;
+                string body = reader.ReadToEnd();
+                return body.Contains("\"profile\"") && body.Contains("\"stats\"");
+            }
+        }
+        catch (WebException) { return false; }
+        catch (IOException) { return false; }
     }
 
     private static int StartNode(string node, string serverFile, string root, string logFile)

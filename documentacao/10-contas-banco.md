@@ -18,7 +18,7 @@ As gravações são assíncronas, agrupadas por personagem, e a resposta da API 
 
 ## Local com XAMPP
 
-Inicie o MySQL/MariaDB pelo XAMPP e depois use `Servidor Shinobi Corrigido.exe`. Node continua servindo o jogo na porta 3000; o Apache não é necessário para ele. Execute `npm ci` ao instalar o código em outro computador.
+Inicie o MySQL/MariaDB pelo XAMPP e depois use `Servidor Shinobi Corrigido.exe`. Node continua servindo o jogo na porta 3000; o Apache não é necessário para ele. O iniciador reconhece uma instância Shinobi já ativa na porta 3000 e abre o navegador sem iniciar outro Node; o segundo clique encerra apenas a instância que o próprio iniciador criou. Execute `npm ci` ao instalar o código em outro computador.
 
 Banco: `shinobi`, em `127.0.0.1:3306`. A conexão fica em `database.local.json`, ignorado pelo Git e excluído da publicação. Neste computador foi usada a conexão root local sem senha já existente no XAMPP: as tabelas internas de permissões `roles_mapping`, `tables_priv`, `procs_priv` e `proxies_priv` apresentaram corrupção e impediram criar um usuário dedicado. Essas tabelas não foram alteradas nesta implementação.
 

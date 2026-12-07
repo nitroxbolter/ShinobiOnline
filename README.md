@@ -6,7 +6,7 @@ Jogo de plataforma 2D com interface em HTML5 Canvas. O servidor Node.js executa 
 
 Requer Node.js 18 ou mais recente.
 
-No Windows, clique em `Servidor Shinobi Corrigido.exe` na pasta do projeto para iniciar o servidor e abrir o jogo no navegador. Clique no mesmo executável novamente para encerrar o servidor. O Node.js precisa estar instalado e disponível no `PATH`. Ligue também o MySQL/MariaDB no XAMPP; a conexão privada fica em `database.local.json`. Ao instalar em outro computador, execute `npm ci` para instalar o driver do banco.
+No Windows, clique em `Servidor Shinobi Corrigido.exe` na pasta do projeto para iniciar o servidor e abrir o jogo no navegador. Clique no mesmo executável novamente para encerrar o servidor que ele iniciou. Se outra instância do Shinobi já estiver respondendo na porta 3000, o iniciador apenas abre o jogo; encerre essa instância pelo processo que a iniciou. O Node.js precisa estar instalado e disponível no `PATH`. Ligue também o MySQL/MariaDB no XAMPP; a conexão privada fica em `database.local.json`. Ao instalar em outro computador, execute `npm ci` para instalar o driver do banco.
 
 ```bash
 npm start
