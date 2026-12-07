@@ -4,7 +4,7 @@ const {createProfile}=require('./profile');
 const items=require('../public/js/catalogos/item-database');
 const elements=require('../public/js/catalogos/elements');
 const slots=['weapon','helmet','armor','gloves','pants','boots','back','accessory','scroll'];
-const weights={attack:3,defense:2,maxHp:.12,speed:1000,critical:300,dodge:300,lifeSteal:500,chakraSteal:500};
+const weights={attack:3,defense:2,maxHp:.12,speed:1000,critical:300,dodge:300,lifeSteal:500,chakraRegen:40};
 const instance=(item,rarity,affix)=>({instanceId:randomUUID(),templateId:item.id,rarity,affix});
 function presetGear(preset){return Object.fromEntries(slots.map(slot=>{
  const available=items.items.filter(item=>item.category===slot);

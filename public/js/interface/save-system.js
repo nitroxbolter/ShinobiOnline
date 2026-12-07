@@ -11,7 +11,7 @@
     selectedArea: 0, selectedDifficulty: 0, campaignClears: {},
     settings: { soundEnabled: true, musicVolume: 35, effectsVolume: 65, effects: true, screenShake: true, particles: 'high' },
   };
-  let stats = { ...config.baseStats, maxChakra: config.chakra.max, speedMultiplier: 1, attackSpeedMultiplier: 1 };
+  let stats = { ...config.baseStats, maxChakra: config.chakra.max, chakraRegen: config.chakra.regenPerSecond, speedMultiplier: 1, attackSpeedMultiplier: 1 };
   let queue = Promise.resolve();
 
   function accept(response) {

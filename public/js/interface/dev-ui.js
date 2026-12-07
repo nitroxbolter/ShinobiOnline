@@ -12,11 +12,11 @@
   const tabs = [...document.querySelectorAll('[data-dev-tab]')];
   const db = window.ItemDatabase;
   const labels = { maxHp:'Vida', attack:'Ataque', critical:'Crítico', dodge:'Esquiva', defense:'Defesa', speed:'Velocidade',
-    criticalDamage:'Dano crítico', lifeSteal:'Roubo de vida', chakraSteal:'Roubo de chakra' };
+    criticalDamage:'Dano crítico', lifeSteal:'Roubo de vida', chakraRegen:'Regeneração de chakra' };
   const whole = new Set(['attack', 'maxHp', 'defense']);
   const format = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
   const percent = n => format(100 * n) + '%';
-  const value = (key, n) => whole.has(key) ? format(n) : percent(n);
+  const value = (key, n) => key === 'chakraRegen' ? format(n) + '/s' : whole.has(key) ? format(n) : percent(n);
   let catalog, selectedCreature, request = 0;
 
   function openTab(key) {

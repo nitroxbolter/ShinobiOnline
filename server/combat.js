@@ -223,7 +223,7 @@ function createRun(profile, mission, difficultyIndex) {
     const h = 96;
     return {
       x: 170, y: groundY() - h, h, hp: stats.maxHp, maxHp: stats.maxHp, vx: 0, vy: 0,
-      chakra: stats.maxChakra, maxChakra: stats.maxChakra, channelingChakra: false,
+      chakra: stats.maxChakra, maxChakra: stats.maxChakra, chakraRegen: stats.chakraRegen, channelingChakra: false,
       speed: baseRunSpeed * stats.speedMultiplier, jumpPower: 650, facing: 1, grounded: true,
       poisonTicks:0, nextPoisonAt:0, poisonDamage:0, stunnedUntil:0, resistStunUntil:0,
       invulnerable: 0, nextAttackAt: 0,
@@ -370,7 +370,6 @@ function createRun(profile, mission, difficultyIndex) {
       const actualDamage = Math.min(enemy.hp, dealt.amount);
       enemy.hp -= actualDamage;
       player.hp = Math.min(player.maxHp, player.hp + actualDamage * stats.lifeSteal);
-      player.chakra = Math.min(player.maxChakra, player.chakra + actualDamage * stats.chakraSteal);
       if (!special && !enemy.elite && !enemy.trainingDummy) {
         enemy.hurtTime = .18;
         enemy.attackTime = 0;
@@ -384,11 +383,7 @@ function createRun(profile, mission, difficultyIndex) {
       floaters.push({ x: enemy.x + random(-8, 8), y: enemy.y - 10, text: dealt.critical ? `${dealt.amount} CRIT` : String(dealt.amount), color: dealt.critical || special || finisher ? '#ffe06b' : '#fff5e8', life: .92, maxLife: .92, critical: dealt.critical || finisher || special });
       if (enemy.hp <= 0) defeat(enemy);
     }
-    if (hitCount > 0) {
-      if (!special) player.chakra = Math.min(player.maxChakra,
-        player.chakra + Math.min(config.chakra.taijutsuHitCap, hitCount * config.chakra.taijutsuPerHit));
-      emit('audio', 'hit');
-    }
+    if (hitCount > 0) emit('audio', 'hit');
   }
 
   function defeat(enemy) {
@@ -408,6 +403,7 @@ function createRun(profile, mission, difficultyIndex) {
       player.maxHp = stats.maxHp;
       player.hp = player.maxHp;
       player.speed = baseRunSpeed * stats.speedMultiplier;
+      player.chakraRegen = stats.chakraRegen;
       showCombo(`NÍVEL ${profile.data.level}!`);
     }
     if (kills >= roomEnemies) {
@@ -506,7 +502,8 @@ function createRun(profile, mission, difficultyIndex) {
     const axis = stunned ? 0 : (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0);
     const crouching = !stunned && !dashing && keys.has('crouch') && player.grounded && !player.comboSequence && !player.ninjaAction;
     player.channelingChakra = crouching && player.chakra < player.maxChakra;
-    const regen = training ? 100 : crouching ? config.chakra.crouchRegenPerSecond : config.chakra.regenPerSecond;
+    const regen = training ? 100 : player.chakraRegen +
+      (crouching ? config.chakra.crouchRegenPerSecond - config.chakra.regenPerSecond : 0);
     player.chakra = Math.min(player.maxChakra, player.chakra + regen * dt);
     player.ninjaCrouch = Math.max(0, Math.min(.2, player.ninjaCrouch + dt * (crouching ? 1 : -1)));
     player.ninjaRunTime = axis && player.grounded && !crouching && !player.ninjaAction ? player.ninjaRunTime + dt : 0;

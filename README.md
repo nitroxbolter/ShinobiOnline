@@ -45,6 +45,8 @@ Na primeira visita, use **Criar conta**, informe login, senha e confirmação. E
 
 Cada nível concede cinco pontos de atributo em **Jogador → Herói**. Distribua-os entre Taijutsu, Chakra, Defesa e Agilidade, sem limite por atributo. A mesma aba mostra os bônus finais e permite redefinir a distribuição para testar outras builds.
 
+O chakra regenera continuamente: 3 pontos por segundo como base, mais 0,02 por ponto investido em Chakra e os bônus de regeneração dos equipamentos. Agachar acrescenta 12 pontos por segundo. Golpes de taijutsu não devolvem chakra; pergaminhos e o afixo **da Meditação** reforçam a regeneração.
+
 No **Grimório**, cada elemento tem oito jutsus em dois ramos. Aprender o elemento concede sua primeira técnica. Selecione um ícone para consultar o requisito e use **+** ou **Aprender** para investir um ponto. Cada novo jutsu exige a técnica anterior do ramo e o nível mínimo do ninja. Melhorias custam um ponto até o grau 5. Escolha qualquer jutsu aprendido para cada um dos quatro atalhos. Consulte o [grimório de combate](documentacao/07-grimorio-danos-e-comportamentos.md) para comparar dano, chakra, recarga e evoluções.
 
 Aprender um elemento custa cinco pontos e exige um vizinho no ciclo **Fogo ↔ Água ↔ Vento ↔ Raio ↔ Terra ↔ Fogo**. Depois do elemento inicial, o segundo fica disponível no nível 10, o terceiro no 25, o quarto no 50 e o quinto no 75. Veja a [projeção de progressão](documentacao/14-projecao-progressao-niveis.md) para os pontos e jutsus disponíveis em cada marco.

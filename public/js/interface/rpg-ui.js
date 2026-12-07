@@ -31,11 +31,13 @@
   const welcomeStatus = $('#welcome-status');
   const createButton = $('#create-ninja');
 
-  const statLabels = { attack: 'Ataque', defense: 'Defesa', maxHp: 'HP', dodge: 'Esquiva', critical: 'Crítico', criticalDamage: 'Dano crítico', speed: 'Velocidade', lifeSteal: 'Roubo de vida', chakraSteal: 'Roubo de chakra' };
+  const statLabels = { attack: 'Ataque', defense: 'Defesa', maxHp: 'HP', dodge: 'Esquiva', critical: 'Crítico', criticalDamage: 'Dano crítico', speed: 'Velocidade', lifeSteal: 'Roubo de vida', chakraRegen: 'Regeneração de chakra' };
   const slotLabels = { weapon: 'ARMA', helmet: 'CAPACETE', armor: 'ARMADURA', gloves: 'LUVAS', pants: 'CALÇAS', boots: 'BOTAS', back: 'COSTAS', accessory: 'ACESSÓRIO', scroll: 'PERGAMINHO' };
   function formatStat(key, value) {
-    const percent = ['dodge', 'critical', 'criticalDamage', 'speed', 'lifeSteal', 'chakraSteal'].includes(key);
-    return `${statLabels[key] || key} ${value >= 0 ? '+' : ''}${percent ? (value * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%' : Number(value.toFixed(1))}`;
+    const percent = ['dodge', 'critical', 'criticalDamage', 'speed', 'lifeSteal'].includes(key);
+    const amount = key === 'chakraRegen' ? value.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '/s'
+      : percent ? (value * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%' : Number(value.toFixed(1));
+    return `${statLabels[key] || key} ${value >= 0 ? '+' : ''}${amount}`;
   }
 
   function renderEquipmentHero() {
@@ -316,7 +318,7 @@
     $('#reset-attributes').disabled = !Object.keys(attributes).some(id => Number(values[id]) > 0);
     const details = {
       taijutsu: `Ataque ${stats.attack.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} · +${config.attributeGrowth.taijutsuAttack.toLocaleString('pt-BR')}/pt`,
-      chakra: `Chakra ${Math.round(stats.maxChakra)} · +${config.attributeGrowth.chakraMax}/pt`,
+      chakra: `Chakra ${Math.round(stats.maxChakra)} · ${stats.chakraRegen.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}/s`,
       defense: `Defesa ${stats.defense.toFixed(1)} · +${config.attributeGrowth.defense}/pt`,
       agility: `Movimento e combo +${(values.agility * config.attributeGrowth.agilitySpeed * 100).toFixed(1)}% · +0,4%/pt`,
     };
@@ -337,7 +339,7 @@
       <span>Dano reduzido <b>${(defenseReduction * 100).toFixed(1)}%</b></span>
       <span>Movimento <b>+${(speedBonus * 100).toFixed(1)}%</b></span>
       <span>Vel. de ataque <b>+${(attackSpeedBonus * 100).toFixed(1)}%</b></span>
-      <span>Chakra máximo <b>${Math.round(stats.maxChakra)}</b></span>`;
+      <span>Chakra <b>${Math.round(stats.maxChakra)} · ${stats.chakraRegen.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}/s</b></span>`;
   }
 
   $$('[data-menu]').forEach(button => button.addEventListener('click', () => openPage(button.dataset.menu)));
