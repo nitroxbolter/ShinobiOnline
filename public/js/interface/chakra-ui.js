@@ -72,7 +72,7 @@
       : reason || (rank === cap ? 'Domínio máximo alcançado.' : !state.skillPoints ? 'Ganhe pontos ao subir de nível.' : '');
     const action = known ? `<button class="seal-invest" data-action="upgradeSkill" data-id="${skill.id}" ${canTrain ? '' : 'disabled'}>${rank ? 'Melhorar' : 'Aprender'} · 1 ponto</button>`
       : `<button class="seal-invest" data-action="learnElement" data-id="${element.id}" ${!elementGate && state.skillPoints >= catalog.elementCost ? '' : 'disabled'}>Aprender ${element.style} · ${catalog.elementCost} pontos</button>`;
-    return `<aside class="seal-detail" style="--ink:${element.color}">
+    return `<aside class="seal-detail" style="--ink:${skill.gate ? window.ElementalArt.gateColor(skill.gate) : element.color}">
       <header class="seal-detail-head">
         <img class="seal-art" src="${icon(skill)}" alt="">
         <div><small>${physical ? (skill.gate ? 'Oito Portões' : 'Taijutsu') : element.style} · Nível ${skill.level}</small><h3>${skill.name}</h3></div>
@@ -88,12 +88,15 @@
   }
 
   function taijutsuTree(state) {
-    const card = skill => {
+    const card = (skill, index) => {
       const rank = state.skillRanks[skill.id] || 0;
       const reason = catalog.trainingRequirement(state, skill);
       const chosen = selectedId === skill.id;
-      return `<button type="button" class="tai-card ${rank ? 'known' : reason ? 'locked' : 'open'}" data-action="select" data-id="${skill.id}" aria-pressed="${chosen}" title="${reason || skill.description}">
-        <img src="${icon(skill)}" alt=""><strong>${skill.name}</strong><small>${rank ? skill.gate ? 'Aberto' : `Grau ${rank}/5` : `Nível ${skill.level}`}</small></button>`;
+      const name = skill.gate ? skill.name.replace(/^\d+º Portão: /, '') : skill.name;
+      const label = skill.gate ? `Portão ${String(skill.gate).padStart(2,'0')}` : `Técnica ${String(index + 1).padStart(2,'0')}`;
+      const status = rank ? skill.gate ? 'Aberto' : `Grau ${rank}/5` : `Nível ${skill.level}`;
+      return `<button type="button" class="tai-card ${skill.gate ? 'tai-gate-card' : ''} ${rank ? 'known' : reason ? 'locked' : 'open'}" data-action="select" data-id="${skill.id}" aria-pressed="${chosen}" aria-label="${skill.name} · ${status}" title="${reason || skill.description}" style="--tai-accent:${skill.gate ? window.ElementalArt.gateColor(skill.gate) : '#e7bd78'}">
+        <span class="tai-card-label">${label}</span><span class="tai-card-icon"><img src="${icon(skill)}" alt=""></span><strong>${name}</strong><small>${status}</small></button>`;
     };
     return `<div class="tai-tree"><header><span class="eyebrow">COMBATE CORPORAL</span><h3>Técnicas de Taijutsu</h3><p>Aprenda por pontos, melhore até o grau 5 e equipe nos atalhos.</p></header>
       <div class="tai-card-grid">${catalog.physical.map(card).join('')}</div>
@@ -108,7 +111,7 @@
       const label = `Atalho ${slot} · ${equipped?.name || 'Vazio'}`;
       return `<button type="button" class="seal-shortcut" data-action="chooseSlot" data-id="${slot}"
         aria-label="${label}" title="${label}" aria-expanded="${activeSlot === slot}" aria-controls="seal-slot-picker"
-        style="--slot-ink:${equipped?.color || '#917044'}">
+        style="--slot-ink:${equipped?.gate ? window.ElementalArt.gateColor(equipped.gate) : equipped?.color || '#917044'}">
         <span class="seal-shortcut-key">${slot}</span>${equipped ? `<img src="${icon(equipped)}" alt="">` : '<span class="seal-shortcut-empty" aria-hidden="true">+</span>'}
       </button>`;
     });

@@ -115,7 +115,7 @@ button { color: inherit; font: inherit; }
 .chakra-track i { background: linear-gradient(90deg, #238cc1, #8ce8ff); box-shadow: 0 0 10px #43d9ff90; }
 .skill-slot { position: relative; flex: 0 0 auto; width: 48px; height: 48px; padding: 0; overflow: hidden; border: 2px solid #f28b2c; border-radius: 2px; background: #050505; color: #ffd0a0; cursor: pointer; touch-action: manipulation; box-shadow: inset 0 0 0 2px #261205; }
 .skill-slot.taijutsu-slot { border-color:#ddb16f; background:#111c25; }
-.skill-slot.gate-slot { border-color:#e77d71; background:#231619; }
+.skill-slot.gate-slot { border-color:var(--gate-ink,#e77d71); background:#18212a; }
 .skill-slot canvas { width: 100%; height: 100%; display: block; }
 .skill-slot::after { content: ''; position: absolute; inset: 0; background: #0009; transform: scaleY(var(--cooldown, 0)); transform-origin: bottom; pointer-events: none; }
 .skill-key { position: absolute; z-index: 2; top: 2px; left: 4px; color: #ffae52; font: 800 11px "DM Mono", monospace; text-shadow: 0 1px 3px #000; }
@@ -552,7 +552,7 @@ button { color: inherit; font: inherit; }
 .seal-detail-head { display:flex; align-items:center; gap:9px; margin-bottom:9px; }
 .seal-mastery { font:700 10px monospace; color:var(--ink); text-transform:uppercase; letter-spacing:.09em; }
 .seal-detail-head small { color:var(--ink); }
-.seal-art { display:block; flex:0 0 auto; width:42px; height:42px; object-fit:contain; border-radius:50%; padding:3px; background:#131f2c; border:1px solid var(--ink); }
+.seal-art { display:block; flex:0 0 auto; width:54px; height:54px; object-fit:contain; border-radius:50%; padding:3px; background:#131f2c; border:1px solid var(--ink); box-shadow:0 0 18px color-mix(in srgb,var(--ink) 24%,transparent); }
 .seal-detail h3,.seal-picker h3 { font-size:20px; line-height:1.08; margin:0; }
 .seal-detail p,.seal-picker p { font-size:14px; line-height:1.3; color:#d0c9bc; margin:0 0 10px; }
 .seal-mastery { display:flex; align-items:center; justify-content:space-between; }
@@ -591,25 +591,31 @@ button { color: inherit; font: inherit; }
 .tai-tree h3 { margin:3px 0; color:#f6d5a3; font-size:22px; }
 .tai-tree p { margin:0; color:#bfb2a4; font-size:12px; line-height:1.3; }
 .tai-tree header:not(:first-child) { margin-top:24px; }
-.tai-card-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.tai-card-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
 .tai-card-grid.tai-gates { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.tai-card { display:grid; justify-items:center; align-content:center; gap:5px; min-width:0; min-height:94px; padding:7px 4px; border:1px solid #775d45; background:linear-gradient(#24303a,#11191f); color:#eadcc7; text-align:center; cursor:pointer; }
-.tai-card img { width:38px; height:38px; }
-.tai-card strong { font-size:12px; line-height:1.1; }
-.tai-card small { color:#b0a799; font:10px 'DM Mono',monospace; }
-.tai-card.known { border-color:#d9ac69; background:linear-gradient(#3b3429,#1b2021); }
-.tai-card.open { border-style:dashed; border-color:#cfab77; }
-.tai-card.locked { opacity:.58; }
-.tai-card[aria-pressed="true"] { outline:2px solid #ffe2a0; outline-offset:1px; }
-.tai-gates .tai-card.known { border-color:#ed8174; background:linear-gradient(#452c2b,#201c20); }
+.tai-card { --tai-accent:#e7bd78; position:relative; display:grid; justify-items:center; align-content:center; gap:3px; min-width:0; min-height:122px; padding:10px 5px 9px; overflow:hidden; border:1px solid #695c4d; border-radius:8px; background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--tai-accent) 14%,#1b2830),#111920 73%); color:#f4e7d3; text-align:center; cursor:pointer; transition:transform .16s,border-color .16s,box-shadow .16s; }
+.tai-card::before { content:''; position:absolute; inset:0 0 auto; height:2px; background:var(--tai-accent); opacity:.55; }
+.tai-card:hover { transform:translateY(-2px); border-color:var(--tai-accent); box-shadow:0 8px 18px #0007,0 0 14px color-mix(in srgb,var(--tai-accent) 20%,transparent); }
+.tai-card-label { color:var(--tai-accent); font:700 9px/1.1 'DM Mono',monospace; letter-spacing:.12em; text-transform:uppercase; }
+.tai-card-icon { display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:radial-gradient(circle,#263943 0%,#121c26 72%); box-shadow:0 0 0 1px color-mix(in srgb,var(--tai-accent) 36%,transparent),0 0 14px color-mix(in srgb,var(--tai-accent) 19%,transparent); }
+.tai-card img { width:48px; height:48px; object-fit:contain; }
+.tai-card strong { display:grid; place-items:center; min-height:27px; max-width:100%; font-size:12px; line-height:1.13; text-wrap:balance; }
+.tai-card small { color:#c9bdab; font:10px/1.2 'DM Mono',monospace; }
+.tai-card.known { border-color:var(--tai-accent); background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--tai-accent) 22%,#202a2e),#161d22 76%); }
+.tai-card.open { border-color:color-mix(in srgb,var(--tai-accent) 70%,#695c4d); }
+.tai-card.locked { border-color:#4a4b4d; }
+.tai-card.locked .tai-card-icon { filter:saturate(.55); opacity:.65; }
+.tai-card.locked .tai-card-label,.tai-card.locked small { color:#aaa49a; }
+.tai-card[aria-pressed="true"] { outline:2px solid #ffe2a0; outline-offset:2px; box-shadow:0 0 19px color-mix(in srgb,var(--tai-accent) 30%,transparent); }
 @container (max-width:580px) {
   .seal-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; grid-template-areas:"slots" "picker" "wheel" "panel"; }
   .seal-map { max-width:410px; }
   .seal-picker { grid-area:picker; }
   .tai-layout { grid-template-columns:minmax(0,1fr); }
   .tai-card-grid,.tai-card-grid.tai-gates { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .tai-card { min-height:76px; grid-template-columns:38px minmax(0,1fr); grid-template-rows:auto auto; justify-items:start; gap:1px 7px; text-align:left; }
-  .tai-card img { grid-row:1/3; }
+  .tai-card { min-height:84px; grid-template-columns:52px minmax(0,1fr); grid-template-rows:repeat(3,auto); justify-items:start; gap:2px 8px; padding:7px; text-align:left; }
+  .tai-card-icon { grid-column:1; grid-row:1/4; }
+  .tai-card strong { min-height:0; place-items:start; }
 }
 .hub-nav button svg { display:block; width:23px; height:23px; margin:auto; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .hub-nav button { display:grid; place-items:center; min-width:40px; padding:0; }

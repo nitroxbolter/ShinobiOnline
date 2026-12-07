@@ -121,6 +121,8 @@
       button.title = move?.name || 'Atalho vazio';
       button.classList.toggle('taijutsu-slot', move?.element === 'taijutsu');
       button.classList.toggle('gate-slot', Boolean(move?.gate));
+      if (move?.gate) button.style.setProperty('--gate-ink', window.ElementalArt.gateColor(move.gate));
+      else button.style.removeProperty('--gate-ink');
       if (!move) continue;
       if (move.element === 'taijutsu') {
         let image = physicalIcons.get(move.id);

@@ -51,13 +51,26 @@
     'tai-primary-lotus':'<path d="M32 50c-3-9-12-13-12-23 8 1 11 5 12 10 1-5 4-9 12-10 0 10-9 14-12 23Z"/><path d="M32 42c-9-4-16-4-20-13 6-2 12-1 17 3m6 0c5-4 11-5 17-3-4 9-11 9-20 13M32 36V14m-6 7 6-7 6 7"/>',
     'tai-hidden-lotus':'<path d="M32 51c-3-10-12-14-12-23 8 1 11 5 12 10 1-5 4-9 12-10 0 9-9 13-12 23Z"/><path d="M32 43c-9-4-16-4-20-13 6-2 12-1 17 3m6 0c5-4 11-5 17-3-4 9-11 9-20 13M32 35V14M16 17l-4-5m36 5 4-5M9 43l-5 3m51-3 5 3"/>',
   };
+  // Each gate has its own mark: opening, healing, life, pain, limit, sight, wonder and death.
+  const gateMarks = {
+    1:'<path d="M18 18h10v28H18zM36 18h10v28H36zM25 32h14m-6-5 6 5-6 5"/>',
+    2:'<path d="M32 42V22m-10 9h20"/><path d="M18 44c2-6 6-8 14-8s12 2 14 8M20 24c1-5 5-8 10-8m14 8c-1-5-5-8-10-8"/>',
+    3:'<path d="M14 34h10l4-9 6 18 4-9h12"/><path d="M32 47c-13-8-17-15-14-23 2-6 10-7 14-2 4-5 12-4 14 2 3 8-1 15-14 23Z"/>',
+    4:'<path d="M32 46c-12-7-17-14-15-22 2-6 10-7 15-1 5-6 13-5 15 1 2 8-3 15-15 22Z"/><path d="m36 19-7 10 7 4-9 13"/>',
+    5:'<path d="M21 18v28m22-28v28M16 18h33M16 46h33"/><path d="m30 22-5 10 8 2-4 10 12-16-8-2 4-8"/>',
+    6:'<path d="M13 32c6-9 12-14 19-14s13 5 19 14c-6 9-12 14-19 14S19 41 13 32Z"/><circle cx="32" cy="32" r="8"/><circle cx="32" cy="32" r="2" fill="currentColor" stroke="none"/>',
+    7:'<path d="m32 13 4 12 12-5-5 12 9 7-13 2-7 11-7-11-13-2 9-7-5-12 12 5z"/><path d="M26 35c4-6 8-6 12 0m-10 3h8"/>',
+    8:'<path d="M32 47c-12-8-17-15-15-23 2-7 10-8 15-2 5-6 13-5 15 2 2 8-3 15-15 23Z"/><path d="M32 15v9m-6-4 6 6 6-6M32 33v10m-5-5h10"/>',
+  };
+  const gateColors = ['#e7b66d','#8bd2b0','#75d58a','#e09a75','#a7d978','#78d9be','#7cc9ee','#ef7773'];
+  const gateColor = gate => gateColors[gate - 1] || '#ef7773';
   const icon = skill => {
     if (skill.element !== 'taijutsu') return 'assets/jutsu/'+skill.id+'/3.png';
-    const color = skill.gate ? '#ed8174' : '#e7bd78';
+    const color = skill.gate ? gateColor(skill.gate) : '#e7bd78';
     const symbol = skill.gate
-      ? `<circle cx="32" cy="32" r="22" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="3 3"/><text x="32" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="33" font-weight="bold" fill="${color}">${skill.gate}</text>`
-      : `<g fill="none" stroke="${color}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${physicalGlyphs[skill.id] || physicalGlyphs['tai-quick-punch']}</g>`;
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#14212b" stroke="${color}" stroke-width="3"/>${symbol}</svg>`);
+      ? `<g fill="none" stroke="${color}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" color="${color}">${gateMarks[skill.gate]}</g><text x="32" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="bold" fill="${color}">${String(skill.gate).padStart(2,'0')}</text>`
+      : `<g fill="none" stroke="${color}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${physicalGlyphs[skill.id] || physicalGlyphs['tai-quick-punch']}</g>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="plate" cx="36%" cy="28%" r="78%"><stop stop-color="#2b3940"/><stop offset=".62" stop-color="#17212b"/><stop offset="1" stop-color="#0a1119"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="#080d13" stroke="${color}" stroke-width="1.5"/><circle cx="32" cy="32" r="26" fill="url(#plate)" stroke="${color}" stroke-opacity=".48" stroke-width="1"/><path d="M32 3v5M32 56v5M3 32h5M56 32h5" stroke="${color}" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>${symbol}</svg>`);
   };
-  window.ElementalArt={paint,icon};
+  window.ElementalArt={paint,icon,gateColor};
 })();
