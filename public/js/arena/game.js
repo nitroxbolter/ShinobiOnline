@@ -5,6 +5,7 @@
   const ctx = canvas.getContext('2d');
   const shell = document.querySelector('.game-shell');
   const skillButtons = [...document.querySelectorAll('[data-skill]')];
+  const physicalIcons = new Map();
   const save = window.RPGSaveSystem;
   const { skills } = window.ShinobiElements;
   const ui = {
@@ -118,7 +119,20 @@
       iconCtx.clearRect(0, 0, icon.width, icon.height);
       button.setAttribute('aria-label', move ? `${slot + 1}: ${move.name}` : `Atalho ${slot + 1} vazio`);
       button.title = move?.name || 'Atalho vazio';
+      button.classList.toggle('taijutsu-slot', move?.element === 'taijutsu');
+      button.classList.toggle('gate-slot', Boolean(move?.gate));
       if (!move) continue;
+      if (move.element === 'taijutsu') {
+        let image = physicalIcons.get(move.id);
+        if (!image) {
+          image = new Image();
+          physicalIcons.set(move.id, image);
+          image.onload = paintSkillIcons;
+          image.src = window.ElementalArt.icon(move);
+        }
+        if (image.complete && image.naturalWidth) iconCtx.drawImage(image, 8, 8, 104, 104);
+        continue;
+      }
       const sprite = window.JutsuEffects.frame(move.id, 3);
       if (sprite) {
         iconCtx.save();
