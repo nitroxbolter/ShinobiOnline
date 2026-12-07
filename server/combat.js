@@ -540,7 +540,7 @@ function createRun(profile, mission, difficultyIndex) {
     const axis = stunned ? 0 : (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0);
     const crouching = !stunned && !dashing && keys.has('crouch') && player.grounded && !player.comboSequence && !player.ninjaAction;
     player.channelingChakra = crouching && player.chakra < player.maxChakra;
-    const regen = training ? 100 : player.chakraRegen +
+    const regen = player.chakraRegen +
       (crouching ? config.chakra.crouchRegenPerSecond - config.chakra.regenPerSecond : 0);
     player.chakra = Math.min(player.maxChakra, player.chakra + regen * dt);
     player.ninjaCrouch = Math.max(0, Math.min(.2, player.ninjaCrouch + dt * (crouching ? 1 : -1)));

@@ -11,7 +11,7 @@ Abra Configurações → Geral → Abrir painel de desenvolvedor → Sala de tes
 
 O personagem temporário é nível 100, tem todos os elementos e os 40 jutsus aprendidos no grau 5. Pode usar e redefinir os pontos de atributo em Jogador → Herói e redefinir pontos no Grimório para testar progressões. Os dois presets usam o mesmo nível. No básico, os itens são comuns; no avançado, lendários. O inventário de teste contém o catálogo completo, exibido na grade e com rolagem normal. A capacidade especial se aplica somente ao treino; o inventário real mantém o limite de 30.
 
-Na sala de treino, o chakra regenera 100 pontos por segundo, parado, em movimento ou agachado, até o máximo da build. O combate normal mantém sua regeneração original.
+Na sala de treino, o chakra regenera pela mesma fórmula do combate normal: 2 pontos por segundo como base, mais 0,01 por ponto no atributo Chakra e os bônus de itens. Agachar acrescenta 6 pontos por segundo. Assim, os testes de build mostram o ritmo real de uso dos jutsus.
 
 Os cinco bonecos de madeira ficam próximos, sem caminhar nem atacar. Cada um tem 100.000 HP e defesa zero; ao zerar, a vida é restaurada sem morte, recompensas, drops ou progresso de campanha. Recebem dano e efeitos de status normalmente.
 

@@ -273,10 +273,6 @@
     const state = save.get();
     $('#training-banner').hidden = !state.training;
     $('#start-card').classList.toggle('training-mode', Boolean(state.training));
-    $$('[data-character-select]').forEach(select => {
-      const activeOption = select.selectedOptions[0];
-      if (activeOption) activeOption.textContent = `${state.ninjaName} · Nível ${state.level}${state.baseElement ? '' : ' · Criar ninja'}`;
-    });
     const developer = state.accountType === 'developer';
     $('#developer-access-form').hidden = developer;
     $('#open-developer').hidden = !developer;
@@ -558,6 +554,49 @@
     });
   });
 
+  function drawCharacterFront(canvas, appearance = {}) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    const shades = config.ninjaSkinTones[appearance.skin]?.shades || config.ninjaSkinTones[config.defaultSkinTone].shades;
+    const color = rgb => `rgb(${rgb.join(',')})`;
+    const skin = color(shades[1]), light = color(shades[2]), shade = color(shades[0]);
+    const hair = /^#[0-9a-f]{6}$/i.test(appearance.hairColor || '') ? appearance.hairColor : config.defaultHairColor;
+    const equipped = appearance.equipment || {};
+    const block = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); };
+    // The account portrait faces the viewer. It intentionally does not reuse the side-view combat pose.
+    ctx.fillStyle = '#0b100e88'; ctx.beginPath(); ctx.ellipse(48, 118, 34, 5, 0, 0, Math.PI * 2); ctx.fill();
+    block(29, 91, 16, 24, '#151d2b'); block(51, 91, 16, 24, '#151d2b');
+    block(27, 108, 19, 9, '#372820'); block(50, 108, 19, 9, '#372820');
+    block(28, 110, 17, 3, '#997053'); block(51, 110, 17, 3, '#997053');
+    block(30, 76, 36, 22, equipped.pants ? '#324353' : '#263747');
+    block(33, 77, 30, 3, '#a97848'); block(44, 78, 8, 5, '#dfc08a');
+    block(19, 53, 12, 34, shade); block(65, 53, 12, 34, shade);
+    block(21, 55, 8, 26, skin); block(67, 55, 8, 26, skin);
+    block(18, 81, 12, 12, skin); block(66, 81, 12, 12, skin);
+    block(24, 86, 7, 6, light); block(67, 86, 7, 6, light);
+    block(30, 50, 36, 30, shade); block(33, 52, 30, 25, equipped.armor ? '#485a59' : '#273b48');
+    block(35, 54, 26, 5, equipped.armor ? '#738276' : '#446579');
+    block(44, 48, 8, 11, skin); block(45, 50, 6, 4, light);
+    block(29, 18, 38, 35, shade); block(33, 19, 30, 30, skin);
+    block(30, 32, 4, 11, skin); block(62, 32, 4, 11, skin);
+    block(36, 23, 24, 5, light); block(35, 41, 26, 5, shade);
+    block(38, 35, 6, 4, '#13191b'); block(52, 35, 6, 4, '#13191b');
+    block(40, 36, 2, 1, '#f6efdf'); block(54, 36, 2, 1, '#f6efdf');
+    block(47, 43, 3, 2, '#784b3c');
+    if (appearance.hair !== 'bald') {
+      block(30, 16, 36, 12, hair);
+      block(28, 22, 6, 14, hair); block(62, 22, 6, 14, hair);
+      if (appearance.hair === 'bowl') block(32, 27, 32, 5, hair);
+      else { block(35, 12, 9, 8, hair); block(45, 9, 7, 12, hair); block(55, 13, 8, 9, hair); }
+      if (['tied','topknot','braid','buns'].includes(appearance.hair)) block(44, 5, 8, 8, hair);
+      if (appearance.hair === 'buns') { block(23, 17, 9, 10, hair); block(64, 17, 9, 10, hair); }
+    }
+    if (equipped.helmet) { block(29, 24, 38, 7, '#687679'); block(40, 26, 16, 3, '#d7bd7e'); }
+    if (equipped.gloves) { block(18, 81, 12, 8, '#555d53'); block(66, 81, 12, 8, '#555d53'); }
+    if (equipped.boots) { block(28, 105, 18, 6, '#756452'); block(50, 105, 18, 6, '#756452'); }
+  }
+
   function renderAccount(username, characters = [], characterId = null) {
     welcomePlay.hidden = !username;
     for (const panel of $$('[data-account-panel]')) {
@@ -568,9 +607,17 @@
           ? '<button type="button" class="welcome-disconnect" data-account-logout>Desconectar</button>'
           : `<header class="account-identity"><span class="eyebrow">CONTA CONECTADA</span><strong data-account-name></strong></header>
              <div class="account-characters"><div class="account-section-heading"><h3>Seus personagens</h3><small>${characters.length} / 6</small></div>
-             <label>Personagem ativo<select data-character-select></select></label>
-             <button type="button" data-character-create>+ Novo personagem</button></div>
-             <button type="button" class="account-disconnect" data-account-logout>Desconectar da conta</button>`
+               <div class="character-carousel" aria-label="Selecionar personagem">
+                 <button type="button" class="character-arrow" data-character-direction="-1" aria-label="Personagem anterior">&#8249;</button>
+                 <div class="character-portrait"><span class="character-active-tag" data-character-active>ATIVO</span><canvas data-character-preview width="96" height="128" role="img" aria-label="Prévia frontal do personagem"></canvas></div>
+                 <button type="button" class="character-arrow" data-character-direction="1" aria-label="Próximo personagem">&#8250;</button>
+               </div>
+               <div class="character-info" aria-live="polite"><strong data-character-name></strong><span data-character-details></span><small data-character-position></small></div>
+               <div class="character-actions"><button type="button" class="character-select-button" data-character-activate>Selecionar personagem</button><button type="button" data-character-create>+ Novo personagem</button></div>
+             </div>
+             <div class="character-danger"><div><strong>Excluir personagem ativo</strong><small>Apaga nível, progresso, itens e equipamentos definitivamente.</small></div><button type="button" data-character-delete>Excluir personagem</button></div>
+             <button type="button" class="account-disconnect" data-account-logout>Desconectar da conta</button>
+             <dialog class="character-delete-dialog"><form method="dialog"><h3>Excluir personagem ativo?</h3><p>Esta ação apaga <strong data-delete-name></strong> e todos os seus itens e progresso. Digite <b>EXCLUIR</b> para confirmar.</p><label>Confirmação<input data-delete-confirm autocomplete="off" spellcheck="false" placeholder="EXCLUIR"></label><div><button type="button" data-delete-cancel>Cancelar</button><button type="submit" data-delete-submit disabled>Excluir definitivamente</button></div></form></dialog>`
         : `<form class="account-login">
             <label>Login<input name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\\-]{3,24}"></label>
             <label>Senha<input type="password" name="password" autocomplete="current-password" required minlength="8" maxlength="128"></label>
@@ -579,11 +626,40 @@
           </form>`;
       if (username && !welcomePanel) {
         panel.querySelector('[data-account-name]').textContent = username;
-        const select = panel.querySelector('[data-character-select]');
-        for (const character of characters) {
-          const option = new Option(`${character.name} · Nível ${character.level}${character.element ? '' : ' · Criar ninja'}`,character.id);
-          option.selected = character.id === characterId; select.add(option);
-        }
+        let index = Math.max(0, characters.findIndex(character => character.id === characterId));
+        const updateCharacter = () => {
+          const character = characters[index];
+          if (!character) return;
+          panel.querySelector('[data-character-name]').textContent = character.name || 'Novo ninja';
+          panel.querySelector('[data-character-details]').textContent = character.element
+            ? `Nível ${character.level} · ${elements.byElement[character.element]?.name || character.element}` : 'Pronto para criar ninja';
+          panel.querySelector('[data-character-position]').textContent = `${index + 1} de ${characters.length}`;
+          panel.querySelector('[data-character-active]').hidden = character.id !== characterId;
+          panel.querySelector('[data-character-activate]').disabled = character.id === characterId;
+          panel.querySelector('[data-character-activate]').textContent = character.id === characterId ? 'Personagem ativo' : 'Jogar com este personagem';
+          panel.querySelectorAll('[data-character-direction]').forEach(button => { button.disabled = characters.length < 2; });
+          const canvas = panel.querySelector('[data-character-preview]');
+          canvas.setAttribute('aria-label', `Prévia frontal de ${character.name || 'novo ninja'}`);
+          drawCharacterFront(canvas, character.appearance);
+        };
+        panel.querySelectorAll('[data-character-direction]').forEach(button => button.addEventListener('click', () => {
+          index = (index + characters.length + Number(button.dataset.characterDirection)) % characters.length;
+          updateCharacter();
+        }));
+        panel.querySelector('[data-character-activate]').addEventListener('click', event => submit(event.currentTarget,'select',{id:characters[index].id}));
+        const dialog = panel.querySelector('.character-delete-dialog');
+        const confirmation = panel.querySelector('[data-delete-confirm]');
+        panel.querySelector('[data-delete-name]').textContent = characters.find(character => character.id === characterId)?.name || 'este ninja';
+        panel.querySelector('[data-character-delete]').addEventListener('click', () => { confirmation.value = ''; panel.querySelector('[data-delete-submit]').disabled = true; dialog.showModal(); confirmation.focus(); });
+        panel.querySelector('[data-delete-cancel]').addEventListener('click', () => dialog.close());
+        confirmation.addEventListener('input', () => { panel.querySelector('[data-delete-submit]').disabled = confirmation.value !== 'EXCLUIR'; });
+        dialog.querySelector('form').addEventListener('submit', event => {
+          event.preventDefault();
+          if (confirmation.value !== 'EXCLUIR') return;
+          dialog.close();
+          submit(panel.querySelector('[data-character-delete]'), 'delete-character', {id:characterId,confirmation:'EXCLUIR'});
+        });
+        updateCharacter();
         panel.querySelector('[data-character-create]').disabled = characters.length >= 6;
       }
       const status = document.createElement('p');
@@ -620,7 +696,6 @@
       });
       panel.querySelector('[data-account-logout]')?.addEventListener('click', event => submit(event.currentTarget, 'logout', {}));
       panel.querySelector('[data-character-create]')?.addEventListener('click', event => submit(event.currentTarget,'create',{}));
-      panel.querySelector('[data-character-select]')?.addEventListener('change', event => submit(event.currentTarget,'select',{id:event.currentTarget.value}));
     }
   }
 

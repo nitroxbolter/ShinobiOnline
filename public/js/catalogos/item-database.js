@@ -141,7 +141,7 @@
       gloves: { attack: 1 + index, defense: index * .7 },
       back: { maxHp: 3 + index * 4, defense: index * .5 },
       accessory: { critical: .008 + index * .008, defense: index * .5 },
-      scroll: { attack: 1 + index, maxHp: 2 + index * 2, chakraRegen: .4 + index * .2 },
+      scroll: { attack: 1 + index, maxHp: 2 + index * 2, chakraRegen: .2 + index * .1 },
     }[category];
     const item = {
       id, name, category, family, art, visual: visual || id,
@@ -229,7 +229,7 @@
     guard: { name: 'da Guarda', stat: 'defense', value: 1 },
     fang: { name: 'da Presa', stat: 'attack', value: 1 },
     evasion: { name: 'do Reflexo', stat: 'dodge', value: .006 },
-    siphon: { name: 'da Meditação', stat: 'chakraRegen', value: .25, minRank: 2 },
+    siphon: { name: 'da Meditação', stat: 'chakraRegen', value: .12, minRank: 2 },
     leech: { name: 'da Drenagem', stat: 'lifeSteal', value: .008, minRank: 2 },
     focus: { name: 'do Foco', stat: 'critical', value: .007 },
   };

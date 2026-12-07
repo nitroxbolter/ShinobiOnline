@@ -40,8 +40,28 @@ const fs = require('node:fs');
     const profile = JSON.parse(rows[0].profile);
     assert.equal(profile.ninjaName, 'Primeiro'); assert.equal(profile.baseElement, 'fire');
     for (const field of ['level', 'attributes', 'attributePoints', 'inventory', 'equipment', 'skillRanks', 'loadout', 'stageClears']) assert.ok(field in profile, field);
-    console.log('OK: cadastro, senha confirmada, login/logout, persistência, personagens independentes, isolamento entre contas e limite de 6.');
+    assert.equal((await request('account/delete-character', { id:first, confirmation:'EXCLUIR' }, other.cookie)).status, 400);
+    assert.equal((await request('account/delete-character', { id:first, confirmation:'ERRADO' })).status, 400);
+    assert.equal((await request('account/select', { id:first })).data.ok, true);
+    const secondLogin = await request('account/login', { username:users[0], password:'Verify1234!' }, '');
+    assert.equal((await request('account/select', { id:first }, secondLogin.cookie)).data.ok, true);
+    result = await request('account/delete-character', { id:first, confirmation:'EXCLUIR' });
+    assert.equal(result.data.ok, true); assert.equal(result.data.createdBlank, false);
+    assert.equal((await db.execute('SELECT id FROM characters WHERE id=?', [first]))[0].length, 0);
+    assert.notEqual((await request('profile')).data.characterId, first);
+    assert.notEqual((await request('profile', null, secondLogin.cookie)).data.characterId, first);
+    for (let n = 0; n < 5; n++) {
+      const activeId = (await request('profile')).data.characterId;
+      result = await request('account/delete-character', { id:activeId, confirmation:'EXCLUIR' });
+      assert.equal(result.data.ok, true);
+      assert.equal(result.data.createdBlank, n === 4);
+      assert.equal((await db.execute('SELECT id FROM characters WHERE id=?', [activeId]))[0].length, 0);
+    }
+    result = await request('profile');
+    assert.equal(result.data.characters.length, 1);
+    assert.equal(result.data.profile.baseElement, null);
+    console.log('OK: cadastro, login, persistência, isolamento, limite de 6 e exclusão completa com substituição de sessões.');
   } finally {
     await db.execute('DELETE FROM accounts WHERE username IN (?,?)', users); await db.end();
   }
-})().catch(error => { console.error(error.message); process.exitCode = 1; });
+})().catch(error => { console.error(error.stack || error.message); process.exitCode = 1; });

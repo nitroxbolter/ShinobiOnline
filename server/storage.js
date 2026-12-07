@@ -25,6 +25,7 @@ async function openStorage() {
   return {
     pool, characters,
     save(id, profile) { pending.set(id, JSON.stringify(profile)); },
+    forget(id) { pending.delete(id); },
     async flush() {
       writing = writing.catch(() => {}).then(async () => {
         for (const [id, serialized] of pending) {

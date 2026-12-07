@@ -6,19 +6,23 @@ const { createProfile } = require('../server/profile');
 const { createRun } = require('../server/combat');
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6, `${actual} !== ${expected}`);
+assert.equal(config.chakra.regenPerSecond, 2);
+assert.equal(config.chakra.crouchRegenPerSecond, 8);
+assert.equal(config.attributeGrowth.chakraRegen, .01);
 const profile = createProfile(null, () => {});
 profile.apply('createCharacter', [{ name: 'Chakra', element: 'fire' }]);
 near(profile.combatStats().chakraRegen, config.chakra.regenPerSecond);
 
 const scroll = { templateId: 'pergaminho-basico', rarity: 'rare', affix: 'siphon' };
 const gearRegen = items.resolve(scroll).stats.chakraRegen;
-assert.ok(gearRegen > 0);
+near(gearRegen, .53);
 profile.data.level = 11;
 profile.data.attributePoints = 50;
 for (let i = 0; i < 50; i++) assert.equal(profile.apply('spendAttribute', ['chakra']).ok, true);
 profile.data.equipment.scroll = scroll;
 const expected = config.chakra.regenPerSecond + 50 * config.attributeGrowth.chakraRegen + gearRegen;
 near(profile.combatStats().chakraRegen, expected);
+near(expected, 3.03);
 assert.equal(profile.combatStats().maxChakra, 200);
 
 function runFor(seconds, held = {}, attack = false) {
@@ -44,5 +48,5 @@ near(runFor(.3, { crouch: true }), (expected + config.chakra.crouchRegenPerSecon
 const training = createRun(profile, { areaIndex: 0, stage: 0, key: 'local/leaf', road: false, training: true }, 0);
 training.snapshot(0).player.chakra = 0;
 training.tick(.1);
-near(training.snapshot(0).player.chakra, 10);
-console.log('Regeneração por segundo, atributo, item, agachamento e golpe sem ganho de chakra: OK.');
+near(training.snapshot(0).player.chakra, expected * .1);
+console.log('Regeneração reduzida, atributo, item, agachamento, treino e golpe sem ganho: OK.');

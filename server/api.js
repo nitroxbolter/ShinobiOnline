@@ -41,6 +41,7 @@ async function createApi(dataDir) {
   function getSession(req, res, identity = accounts.identify(req.headers.cookie)) {
     if (!identity) return { profile: createProfile(null, () => {}), id: null };
     const requested = identity.profileId;
+    if (accounts.isDeleting(requested)) throw Object.assign(new Error('Personagem em exclusão.'), { status:409 });
     if (sessions.has(requested)) return sessions.get(requested);
     const saved = storage.characters.get(requested);
     if (!saved || saved.username !== identity.username) throw new Error('Personagem inválido.');
@@ -128,7 +129,7 @@ async function createApi(dataDir) {
         session.touched = performance.now();
         return await json(res, 200, { ...profileData(session.training || session.profile), username:identity?.username ?? null, characters:identity ? accounts.list(identity.username) : [], characterId:identity?.profileId ?? null });
       }
-      const accountAction = route.match(/^\/api\/account\/(register|login|logout|select|create)$/)?.[1];
+      const accountAction = route.match(/^\/api\/account\/(register|login|logout|select|create|delete-character)$/)?.[1];
       if (!accountAction && !['/api/dev/training', '/api/dev/access', '/api/dev/loot', '/api/profile/action', '/api/run/start', '/api/run/input', '/api/run/stop'].includes(route)) {
         return await json(res, 404, { ok: false, reason: 'Rota não encontrada.' });
       }
@@ -144,6 +145,17 @@ async function createApi(dataDir) {
           await accounts.revoke(identity);
           setCookie(req, res, cookieName, '', 0);
           return await json(res, 200, {ok:true});
+        }
+        if (accountAction === 'delete-character') {
+          if (!identity) return await json(res,401,{ok:false,reason:'Entre na sua conta.'});
+          if (data.id !== identity.profileId || data.confirmation !== 'EXCLUIR')
+            return await json(res,400,{ok:false,reason:'Confirme a exclusão do personagem ativo.'});
+          const active = sessions.get(identity.profileId);
+          if (active?.run || active?.training) return await json(res,409,{ok:false,reason:'Saia da partida ou do treino antes de excluir o personagem.'});
+          const deletedId = identity.profileId;
+          const outcome = await accounts.deleteCharacter(identity, deletedId);
+          sessions.delete(deletedId);
+          return await json(res,200,{ok:true,createdBlank:outcome.createdBlank,characterId:outcome.replacementId});
         }
         if (accountAction === 'select' || accountAction === 'create') {
           if (!identity) return await json(res,401,{ok:false,reason:'Entre na sua conta.'});

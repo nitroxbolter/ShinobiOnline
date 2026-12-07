@@ -25,7 +25,7 @@
     defaultSkinTone: 'peach',
     ninjaNameLimit: 24,
     baseStats: { maxHp: 100, attack: 15, defense: 5, strength: 10, dodge: .03, critical: .05, criticalDamage: 1.5, speed: 1 },
-    chakra: { max: 50, regenPerSecond: 3, crouchRegenPerSecond: 15 },
+    chakra: { max: 50, regenPerSecond: 2, crouchRegenPerSecond: 8 },
     attributePointsPerLevel: 5,
     attributes: Object.freeze({
       taijutsu: { label: 'Taijutsu', description: 'Aumenta Ataque e o dano dos golpes e jutsus.' },
@@ -33,7 +33,7 @@
       defense: { label: 'Defesa', description: 'Reduz o dano recebido.' },
       agility: { label: 'Agilidade', description: 'Acelera o combo do taijutsu e o movimento.' },
     }),
-    attributeGrowth: Object.freeze({ taijutsuAttack: .35, chakraMax: 3, chakraRegen: .02, defense: .4, agilitySpeed: .004 }),
+    attributeGrowth: Object.freeze({ taijutsuAttack: .35, chakraMax: 3, chakraRegen: .01, defense: .4, agilitySpeed: .004 }),
     arena: { width: 1280, height: 720 },
     supplies: {
       potion: { name: 'Poção de Vida', description: 'Recupera 35% do HP máximo. Use Q na arena.', price: 30, icon: '✚' },

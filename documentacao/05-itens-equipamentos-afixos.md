@@ -43,7 +43,7 @@ Itens de raridade superior podem vir acompanhados de um afixo afixado ao nome e 
 - **da Presa** (`fang`): Adiciona bônus ao atributo `attack` (+1 por rank de raridade).
 - **do Foco** (`focus`): Adiciona bônus à taxa de acerto crítico `critical` (+0.007 por rank de raridade).
 - **do Reflexo** aumenta a esquiva em 0,6 ponto percentual por grau de raridade.
-- **da Meditação** aumenta a regeneração de chakra em 0,25 ponto por segundo por grau de raridade. O identificador interno `siphon` foi preservado para que itens já salvos recebam o novo efeito.
+- **da Meditação** aumenta a regeneração de chakra em 0,12 ponto por segundo por grau de raridade. O identificador interno `siphon` foi preservado para que itens já salvos recebam o novo efeito.
 - **da Drenagem** recupera vida equivalente a 0,8% do dano efetivo por grau de raridade.
 
 Incomum vale um grau, raro vale dois, épico vale três e lendário vale quatro. Roubo de vida e regeneração pelo afixo **da Meditação** aparecem a partir de raro. O roubo de vida total equipado tem limite de 20%; dano excedente em um golpe fatal não gera recuperação de vida. Os pergaminhos também concedem regeneração de chakra como atributo próprio, que cresce com o modelo e a raridade. A regeneração dos itens é somada à taxa básica e ao bônus do atributo Chakra.

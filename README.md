@@ -41,11 +41,11 @@ A trilha Shippuden, fornecida pelo usuário, começa após a primeira interaçã
 
 ## Sistemas RPG
 
-Na primeira visita, use **Criar conta**, informe login, senha e confirmação. Entre na conta, escolha um dos até seis personagens e clique em **Jogar** para criar seu Ninja com nome, cabelo, tom de pele e elemento inicial. A afinidade inicial é permanente. Nome e aparência continuam editáveis em **Jogador → Aparência**.
+Na primeira visita, use **Criar conta**, informe login, senha e confirmação. Entre na conta, escolha um dos até seis personagens em **Configurações → Conta** usando as setas e o retrato frontal, e clique em **Jogar** para criar seu Ninja com nome, cabelo, tom de pele e elemento inicial. A afinidade inicial é permanente. Nome e aparência continuam editáveis em **Jogador → Aparência**. Na mesma aba da conta, é possível excluir o personagem ativo e todos os seus itens e progresso com confirmação.
 
 Cada nível concede cinco pontos de atributo em **Jogador → Herói**. Distribua-os entre Taijutsu, Chakra, Defesa e Agilidade, sem limite por atributo. A mesma aba mostra os bônus finais e permite redefinir a distribuição para testar outras builds.
 
-O ninja começa com 50 de chakra máximo. Ele regenera continuamente: 3 pontos por segundo como base, mais 0,02 por ponto investido em Chakra e os bônus de regeneração dos equipamentos. Agachar acrescenta 12 pontos por segundo. Golpes de taijutsu não devolvem chakra; pergaminhos e o afixo **da Meditação** reforçam a regeneração. O dash consome 10 de chakra e os jutsus custam 20% mais que os valores anteriores, arredondados para cima.
+O ninja começa com 50 de chakra máximo. Ele regenera continuamente: 2 pontos por segundo como base, mais 0,01 por ponto investido em Chakra e os bônus de regeneração dos equipamentos. Agachar acrescenta 6 pontos por segundo. Golpes de taijutsu não devolvem chakra; pergaminhos e o afixo **da Meditação** reforçam a regeneração. O dash consome 10 de chakra e os jutsus custam 20% mais que os valores anteriores, arredondados para cima.
 
 No **Grimório**, cada elemento tem oito jutsus em dois ramos. Aprender o elemento concede sua primeira técnica. Selecione um ícone para consultar o requisito e use **+** ou **Aprender** para investir um ponto. Cada novo jutsu exige a técnica anterior do ramo e o nível mínimo do ninja. Melhorias custam um ponto até o grau 5. Escolha qualquer jutsu aprendido para cada um dos quatro atalhos. Consulte o [grimório de combate](documentacao/07-grimorio-danos-e-comportamentos.md) para comparar dano, chakra, recarga e evoluções.
 

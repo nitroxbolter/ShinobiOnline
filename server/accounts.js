@@ -13,7 +13,11 @@ async function openAccounts(storage) {
   const [tokens] = await pool.query('SELECT * FROM sessions WHERE expires>?',[Date.now()]);
   const sessions = new Map(tokens.map(s=>[s.digest,s]));
   const failures = new Map();
-  const list = username => [...characters].filter(([,c])=>c.username===username).map(([id,c])=>({id,name:c.profile.ninjaName,level:c.profile.level,element:c.profile.baseElement}));
+  const deleting = new Set();
+  const list = username => [...characters].filter(([,c])=>c.username===username).map(([id,c])=>({
+    id,name:c.profile.ninjaName,level:c.profile.level,element:c.profile.baseElement,
+    appearance:{hair:c.profile.ninjaHair,hairColor:c.profile.ninjaHairColor,skin:c.profile.ninjaSkinTone,equipment:c.profile.equipment},
+  }));
   function identify(header) {
     const token = header?.match(/(?:^|;\s*)shinobi_account=([a-f0-9]{64})(?=;|$)/)?.[1];
     const digest = token && hashToken(token);
@@ -41,8 +45,42 @@ async function openAccounts(storage) {
     sessions.get(identity.digest).character_id=id;
     return true;
   }
+  async function deleteCharacter(identity, id) {
+    if (!identity || id !== identity.profileId || characters.get(id)?.username !== identity.username)
+      throw Object.assign(new Error('Personagem ativo inválido.'), { status:403 });
+    if (deleting.has(id)) throw Object.assign(new Error('A exclusão já está em andamento.'), { status:409 });
+    deleting.add(id);
+    try {
+      await storage.flush();
+      const connection = await pool.getConnection();
+      let replacementId, newProfile = null;
+      try {
+        await connection.beginTransaction();
+        await connection.execute('SELECT username FROM accounts WHERE username=? FOR UPDATE', [identity.username]);
+        const [owned] = await connection.execute('SELECT id FROM characters WHERE id=? AND username=? FOR UPDATE', [id, identity.username]);
+        if (!owned.length) throw Object.assign(new Error('Personagem não encontrado.'), { status:404 });
+        const [others] = await connection.execute('SELECT id FROM characters WHERE username=? AND id<>? ORDER BY updated_at, id LIMIT 1', [identity.username, id]);
+        replacementId = others[0]?.id;
+        if (!replacementId) {
+          replacementId = randomHex(24);
+          newProfile = createProfile(null, () => {}).data;
+          await connection.execute('INSERT INTO characters(id,username,profile) VALUES(?,?,?)', [replacementId, identity.username, JSON.stringify(newProfile)]);
+        }
+        await connection.execute('UPDATE sessions SET character_id=? WHERE username=? AND character_id=?', [replacementId, identity.username, id]);
+        await connection.execute('DELETE FROM characters WHERE id=? AND username=?', [id, identity.username]);
+        await connection.commit();
+      } catch (error) { await connection.rollback(); throw error; }
+      finally { connection.release(); }
+      storage.forget(id);
+      characters.delete(id);
+      if (newProfile) characters.set(replacementId, { username:identity.username, profile:newProfile });
+      for (const session of sessions.values()) if (session.username === identity.username && session.character_id === id)
+        session.character_id = replacementId;
+      return { replacementId, createdBlank:Boolean(newProfile) };
+    } finally { deleting.delete(id); }
+  }
   return {
-    identify,list,createCharacter,select,
+    identify,list,createCharacter,select,deleteCharacter,isDeleting:id=>deleting.has(id),
     async authorize(action,input,current,ip) {
       const username=typeof input.username==='string'?input.username.trim().toLowerCase():'';
       if(!/^[a-z0-9_-]{3,24}$/.test(username)||typeof input.password!=='string'||input.password.length<8||input.password.length>128)

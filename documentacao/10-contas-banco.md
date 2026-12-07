@@ -2,7 +2,9 @@
 
 O login da conta usa de 3 a 24 letras, números, `_` ou `-`. A senha tem de 8 a 128 caracteres; a criação exige confirmação. A senha original não é salva: o servidor guarda um verificador scrypt de 32 bytes com salt aleatório por conta. O cookie de sessão é HttpOnly e SameSite=Strict, com Secure no HTTPS. O banco guarda somente o SHA-256 do token de sessão.
 
-Cada conta pode ter até 6 personagens. O primeiro espaço é criado no cadastro. Depois de conectar, a tela inicial mostra apenas Jogar e Desconectar. Em Configurações → Conta ficam os dados da conta, a seleção do personagem ativo e a criação de novos personagens; a aba Geral reúne som, vídeo e acesso ao desenvolvedor. Ao escolher ou criar um personagem, o jogo entra diretamente nele. Nome, elemento e aparência são definidos ao jogar com um personagem novo. A seleção é independente por sessão de login.
+Cada conta pode ter até 6 personagens. O primeiro espaço é criado no cadastro. Depois de conectar, a tela inicial mostra apenas Jogar e Desconectar. Em Configurações → Conta ficam os dados da conta, um retrato frontal do personagem entre setas de navegação, os botões para selecionar ou criar personagens e a exclusão do personagem ativo; a aba Geral reúne som, vídeo e acesso ao desenvolvedor. Ao escolher ou criar um personagem, o jogo entra diretamente nele. Nome, elemento e aparência são definidos ao jogar com um personagem novo. A seleção é independente por sessão de login.
+
+Para excluir o personagem ativo, saia da partida ou do treino, clique em **Excluir personagem** e digite `EXCLUIR`. A exclusão apaga a linha inteira de `characters`, incluindo nível, progresso, moedas, jutsus, inventário e itens equipados. As sessões que usavam o personagem passam para outro personagem da mesma conta. Se era o único, um espaço novo e vazio é criado para manter a conta acessível. A ação não pode ser desfeita; o banco deve ser restaurado de backup para recuperar o perfil.
 
 | Tabela | Conteúdo |
 |---|---|
@@ -28,7 +30,7 @@ Os perfis JSON e contas antigos foram retirados do uso após a validação. Fora
 
 ## Verificação
 
-`node scripts/verify-accounts.js` verifica cadastro, confirmação, login/logout, persistência dos campos, personagens independentes, isolamento entre contas e limite de 6. Usa contas temporárias e remove apenas as próprias contas ao terminar. `SHINOBI_TEST_URL` muda o endereço da API; `SHINOBI_DB_CONFIG` muda o arquivo privado de conexão.
+`node scripts/verify-accounts.js` verifica cadastro, confirmação, login/logout, persistência dos campos, personagens independentes, isolamento entre contas, limite de 6 e exclusão completa do personagem ativo. Usa contas temporárias e remove apenas as próprias contas ao terminar. `SHINOBI_TEST_URL` muda o endereço da API; `SHINOBI_DB_CONFIG` muda o arquivo privado de conexão.
 
 ## Desempenho mobile
 
