@@ -448,24 +448,25 @@
   function drawRoomExit() {
     if (!world?.gateOpen || world?.transition || gameState !== 'playing') return;
     const edge = width - cameraX;
-    if (edge > 0 && edge < viewWidth + 70) {
-      ctx.fillStyle = 'rgba(241,190,104,.22)';
-      ctx.fillRect(edge - 43, groundY() - 120, 43, 120);
-      ctx.strokeStyle = '#f5c57d';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(edge - 43, groundY() - 120, 43, 120);
-    }
     const x = Math.min(viewWidth - 60, edge - 45);
+    const y = groundY() - 140;
+    const pulse = (1 + Math.sin(clock * 4.2)) / 2;
     ctx.save();
-    ctx.textAlign = 'center';
+    ctx.globalAlpha = pulse;
+    ctx.translate(x, y);
     ctx.shadowColor = '#f5a943';
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = '#ffe6a8';
-    ctx.font = 'bold 68px "Barlow Condensed", sans-serif';
-    ctx.fillText('➜', x, groundY() - 138);
-    ctx.shadowBlur = 0;
-    ctx.font = 'bold 19px "Barlow Condensed", sans-serif';
-    ctx.fillText(world.waveIndex === world.waveCount - 1 ? 'CONCLUIR FASE' : 'PRÓXIMA SALA', x, groundY() - 112);
+    ctx.shadowBlur = 20;
+    ctx.strokeStyle = '#ffe6a8';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-25, 0);
+    ctx.lineTo(24, 0);
+    ctx.moveTo(8, -16);
+    ctx.lineTo(25, 0);
+    ctx.lineTo(8, 16);
+    ctx.stroke();
     ctx.restore();
   }
 
