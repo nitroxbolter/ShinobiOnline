@@ -8,6 +8,8 @@ const {createJutsuEngine}=require('../server/jutsu-engine');
 const {applyStatus}=require('../server/elemental-status');
 const {encounterPlan,areas}=require('../public/js/catalogos/journey');
 const config=require('../public/js/catalogos/rpg-config');
+assert.equal(skills['fire-ball'].chakraCost,12);
+assert.equal(skills['fire-devastation'].chakraCost,53);
 
 function fixture(rank=1,n=15){
   let clock=0;
@@ -32,12 +34,12 @@ for(const skill of all){
   }
   assert.ok(ranked(skill.id,3).chakraCost<skill.chakraCost);
   assert.ok(ranked(skill.id,4).cooldown<skill.cooldown);
-  const p=createProfile(null,()=>{});p.data.skillRanks[skill.id]=5;p.data.loadout[skill.tier-1]=skill.id;
+  const p=createProfile(null,()=>{});p.data.attributes.chakra=50;p.data.skillRanks[skill.id]=5;p.data.loadout[skill.tier-1]=skill.id;
   const r=createRun(p,{areaIndex:0,stage:0,key:'local/leaf',road:false},0);
   const cast=()=>r.input({},[skill.tier]), snap=()=>r.snapshot(0).player;
   cast();const m=ranked(skill.id,5);
-  assert.equal(snap().chakra,100-m.chakraCost);assert.equal(snap().skillReadyAt[skill.tier-1],1000*m.cooldown);
-  cast();assert.equal(snap().chakra,100-m.chakraCost);
+  assert.equal(snap().chakra,p.combatStats().maxChakra-m.chakraCost);assert.equal(snap().skillReadyAt[skill.tier-1],1000*m.cooldown);
+  cast();assert.equal(snap().chakra,p.combatStats().maxChakra-m.chakraCost);
   for(let i=0;i<65;i++)r.tick(.02);
   const before=snap().chakra;cast();assert.equal(snap().chakra,before,'cooldown');
   const fresh=createRun(p,{areaIndex:0,stage:0,key:'local/leaf',road:false},0);

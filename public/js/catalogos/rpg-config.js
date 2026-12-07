@@ -25,7 +25,7 @@
     defaultSkinTone: 'peach',
     ninjaNameLimit: 24,
     baseStats: { maxHp: 100, attack: 15, defense: 5, strength: 10, dodge: .03, critical: .05, criticalDamage: 1.5, speed: 1 },
-    chakra: { max: 100, regenPerSecond: 3, crouchRegenPerSecond: 15 },
+    chakra: { max: 50, regenPerSecond: 3, crouchRegenPerSecond: 15 },
     attributePointsPerLevel: 5,
     attributes: Object.freeze({
       taijutsu: { label: 'Taijutsu', description: 'Aumenta Ataque e o dano dos golpes e jutsus.' },

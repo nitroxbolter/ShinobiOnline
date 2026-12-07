@@ -13,7 +13,7 @@ Cada nível concede cinco pontos de atributo, independentes dos pontos do Grimó
 | Atributo | Ganho por ponto | Fórmula adicional |
 |---|---:|---|
 | Taijutsu | +0,35 de ataque | Ataque = 15 + Força antiga × 1,5 + Taijutsu × 0,35 + (nível − 1) + equipamento |
-| Chakra | +3 de Chakra máximo e +0,02 de regeneração por segundo | Chakra máximo = 100 + Chakra × 3; regeneração normal = 3 + Chakra × 0,02 + equipamento |
+| Chakra | +3 de Chakra máximo e +0,02 de regeneração por segundo | Chakra máximo = 50 + Chakra × 3; regeneração normal = 3 + Chakra × 0,02 + equipamento |
 | Defesa | +0,4 de defesa | Defesa = 5 + Defesa antiga × 1,1 + Defesa × 0,4 + (nível − 1) × 0,25 + equipamento |
 | Agilidade | +0,4% de velocidade de movimento e combo | Movimento = max(0,75; 1 + Agilidade × 0,004 + velocidade do equipamento). Combo = max(0,75; 1 + velocidade de ataque antiga × 0,025 + Agilidade × 0,004 + velocidade do equipamento) |
 
@@ -62,15 +62,16 @@ $$\text{Dano Final} = \begin{cases}
 
 O Chakra é o recurso vital utilizado para canalizar técnicas elementais (Jutsus). Suas regras de funcionamento na arena são:
 
-- **Capacidade Máxima**: 100 pontos padrão, mais 3 por ponto investido no atributo Chakra (`config.chakra.max` e `attributeGrowth.chakraMax`).
+- **Capacidade Máxima**: 50 pontos padrão, mais 3 por ponto investido no atributo Chakra (`config.chakra.max` e `attributeGrowth.chakraMax`).
 - **Regeneração Passiva**: `3 + 0,02 × pontos em Chakra + bônus dos itens` pontos por segundo em pé ou em movimento. O valor é calculado em `combatStats().chakraRegen`.
 - **Regeneração Agachada**: acrescenta 12 pontos por segundo à taxa passiva. Sem investimento ou itens, são 15 pontos por segundo.
 - **Equipamentos**: pergaminhos concedem regeneração fixa; o afixo **da Meditação** acrescenta mais 0,25 ponto por segundo por grau de raridade, a partir de Raro. Esses bônus se somam. Veja [itens e afixos](05-itens-equipamentos-afixos.md).
 - **Taijutsu**: acertar um golpe não gera chakra. A taxa por segundo é a mesma durante o combo e fora dele.
 - **Treino**: na sala de teste, a regeneração continua fixa em 100 pontos por segundo para experimentar jutsus.
-- **Custos dos jutsus** variam por técnica. No nível 3 da técnica, o custo diminui. Consulte os valores no [grimório](07-grimorio-danos-e-comportamentos.md).
+- **Dash**: consome 10 pontos de chakra a cada uso, quando a recarga permite.
+- **Custos dos jutsus** variam por técnica e foram multiplicados por 1,2, arredondados para cima. No nível 3 da técnica, o custo diminui. Jutsus cujo custo supera 50 exigem investir em Chakra para uso. Consulte os valores no [grimório](07-grimorio-danos-e-comportamentos.md).
 
-Exemplo: 50 pontos em Chakra e um item com +1 ponto por segundo dão `3 + 50 × 0,02 + 1 = 5` pontos por segundo normalmente e 17 ao agachar. Os 50 pontos também elevam o chakra máximo de 100 para 250.
+Exemplo: 50 pontos em Chakra e um item com +1 ponto por segundo dão `3 + 50 × 0,02 + 1 = 5` pontos por segundo normalmente e 17 ao agachar. Os 50 pontos também elevam o chakra máximo de 50 para 200.
 
 ---
 
@@ -107,7 +108,7 @@ Consulte as mecânicas de cada região e as contagens de cada estágio no [guia 
 
 ## Dash direcional
 
-Toque duas vezes em até 0,30 s na mesma direção (A/D, setas ou botões de movimento do mobile). O dash avança nessa direção, para frente ou para trás em relação à orientação inicial. O primeiro toque define a orientação de referência mesmo se a caminhada virar o personagem antes do segundo. Custa 8 de chakra, tem recarga de 2 segundos e dura 0,18 s, a 850 px/s (cerca de 153 px em condições normais). Respeita os limites da arena e efeitos de lentidão. Funciona no chão e no ar, durante a subida ou a queda do salto. O dash é horizontal e mantém a gravidade e a velocidade vertical do salto. Exige não estar atordoado, em combo ou conjurando. Durante o dash, golpes, jutsus e salto ficam bloqueados. Não concede invulnerabilidade. Não há ícone, mensagem ou contador de recarga.
+Toque duas vezes em até 0,30 s na mesma direção (A/D, setas ou botões de movimento do mobile). O dash avança nessa direção, para frente ou para trás em relação à orientação inicial. O primeiro toque define a orientação de referência mesmo se a caminhada virar o personagem antes do segundo. Custa 10 de chakra, tem recarga de 2 segundos e dura 0,18 s, a 850 px/s (cerca de 153 px em condições normais). Respeita os limites da arena e efeitos de lentidão. Funciona no chão e no ar, durante a subida ou a queda do salto. O dash é horizontal e mantém a gravidade e a velocidade vertical do salto. Exige não estar atordoado, em combo ou conjurando. Durante o dash, golpes, jutsus e salto ficam bloqueados. Não concede invulnerabilidade. Não há ícone, mensagem ou contador de recarga.
 
 A orientação responde durante combos e preparação dos jutsus; técnicas já emitidas mantêm sua trajetória. No cliente, a sprite acompanha a direção pressionada sem aguardar a próxima resposta HTTP. Ao sobrepor direções no teclado ou no toque, a última pressionada prevalece. Isso não aumenta a velocidade dos ataques.
 

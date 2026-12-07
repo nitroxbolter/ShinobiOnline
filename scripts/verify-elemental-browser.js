@@ -15,6 +15,7 @@ async function main(){
     for(const viewport of [{width:1280,height:820},{width:844,height:390},{width:390,height:844}]){
       const mobile=viewport.width<1000;
       const seed=createProfile(null,()=>{});seed.data.level=40;seed.apply('createCharacter',[{name:'Shinobi',element:'fire'}]);
+      seed.data.attributes.chakra=50;
       seed.data.skillPoints=8;
       assert(seed.apply('learnElement',['water']).ok);
       for(const id of ['fire-burst','fire-circle','fire-inferno']) assert(seed.apply('upgradeSkill',[id]).ok);

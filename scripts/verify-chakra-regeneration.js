@@ -19,7 +19,7 @@ for (let i = 0; i < 50; i++) assert.equal(profile.apply('spendAttribute', ['chak
 profile.data.equipment.scroll = scroll;
 const expected = config.chakra.regenPerSecond + 50 * config.attributeGrowth.chakraRegen + gearRegen;
 near(profile.combatStats().chakraRegen, expected);
-assert.equal(profile.combatStats().maxChakra, 250);
+assert.equal(profile.combatStats().maxChakra, 200);
 
 function runFor(seconds, held = {}, attack = false) {
   const run = createRun(profile, { areaIndex: 0, stage: 0, key: 'local/leaf', road: false }, 0);

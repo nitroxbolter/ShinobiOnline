@@ -3,7 +3,7 @@
   const categories = ['Básico','Intermediário','Avançado','Ultimate'];
   // Parameters are in arena pixels and seconds. Mastery overrides apply only at rank five.
   function spell(id,name,mode,damage,chakraCost,cooldown,prep,description,params,mastery) {
-    return {id,name,mode,damage,chakraCost,cooldown,prep,description,radius:80,range:480,pulses:1,interval:.22,...params,mastery};
+    return {id,name,mode,damage,chakraCost:Math.ceil(chakraCost*1.2),cooldown,prep,description,radius:80,range:480,pulses:1,interval:.22,...params,mastery};
   }
   const elements = [
     {id:'fire', name:'Fogo', style:'Katon', icon:'🔥', color:'#ff874b', skills:[

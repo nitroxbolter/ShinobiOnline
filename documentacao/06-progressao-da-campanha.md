@@ -1,6 +1,6 @@
 # Progressão da campanha shinobi
 
-Uma **fase** é uma bolinha no mapa. Cada **estágio** começa quando todos os inimigos do estágio anterior caem. A vitória no último estágio libera a próxima bolinha. Nas fases de chefe, ele aparece no último estágio e conta como um dos inimigos.
+Uma **fase** é uma bolinha no mapa. Cada estágio da tabela corresponde a uma sala de combate. Quando todos os inimigos da sala caem, aparece uma seta para a direita. O jogador atravessa a saída no fim do cenário; a tela escurece, o personagem retorna à entrada da próxima sala e o novo grupo aparece. A saída da última sala conclui a fase e libera a próxima bolinha. Nas fases de chefe, ele aparece na última sala e conta como um dos inimigos. Os inimigos de cada sala são distribuídos entre esquerda e direita com uma variação equilibrada: quatro inimigos podem aparecer como 2 + 2, 1 + 3 ou 3 + 1.
 
 ## Ordem de desbloqueio
 

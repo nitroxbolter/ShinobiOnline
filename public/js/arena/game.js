@@ -95,7 +95,7 @@
   function updateSkillbar() {
     const active = gameState === 'playing' && player;
     const comboCancelable = Boolean(player?.comboSequence) || clock * 1000 < (player?.comboRecoveryUntil || 0);
-    const busy = player?.ninjaAction || player?.backDashRemaining > 0 || clock < player?.stunnedUntil ||
+    const busy = world?.transition || player?.ninjaAction || player?.backDashRemaining > 0 || clock < player?.stunnedUntil ||
       (!comboCancelable && player?.nextAttackAt > clock * 1000);
     for (const button of skillButtons) {
       const slot = Number(button.dataset.skill) - 1;
@@ -192,7 +192,7 @@
 
   let previousEnemies = new Map();
   function receive(next) {
-    renderIntro(next.bossIntro);
+    renderIntro(next.transition ? null : next.bossIntro);
     const changedRoom = !world || world.roomIndex !== next.roomIndex;
     priorWorld = changedRoom ? null : world;
     previousEnemies = new Map((priorWorld?.enemies || []).map(e=>[e.id,e]));
@@ -209,7 +209,7 @@
       ui.roomTitle.textContent = next.training ? 'SALA DE TREINO' : activeMission?.key?.startsWith('road/') ? 'Rota · '+area().name : area().labels[next.roomIndex];
       paintSkillIcons();
     }
-    const waveProgress = `Estágio ${next.waveIndex + 1}/${next.waveCount} · Inimigos restantes: ${next.waveRemaining}/${next.waveEnemies}`;
+    const waveProgress = `Sala ${next.waveIndex + 1}/${next.waveCount} · Inimigos restantes: ${next.waveRemaining}/${next.waveEnemies}`;
     ui.roomProgress.textContent = next.training ? '' : `${difficulties[difficultyIndex].name} · Fase ${next.roomIndex + 1}/${area().rooms.length} · ${waveProgress}`;
     for (const { id, type, value, copy, duration } of next.events) {
       lastEvent = id;
@@ -424,6 +424,48 @@
       }
       ctx.stroke();
     }
+  }
+
+  function drawRoomExit() {
+    if (!world?.gateOpen || world?.transition || gameState !== 'playing') return;
+    const edge = width - cameraX;
+    if (edge > 0 && edge < viewWidth + 70) {
+      ctx.fillStyle = 'rgba(241,190,104,.22)';
+      ctx.fillRect(edge - 43, groundY() - 120, 43, 120);
+      ctx.strokeStyle = '#f5c57d';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(edge - 43, groundY() - 120, 43, 120);
+    }
+    const x = Math.min(viewWidth - 60, edge - 45);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.shadowColor = '#f5a943';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ffe6a8';
+    ctx.font = 'bold 68px "Barlow Condensed", sans-serif';
+    ctx.fillText('➜', x, groundY() - 138);
+    ctx.shadowBlur = 0;
+    ctx.font = 'bold 19px "Barlow Condensed", sans-serif';
+    ctx.fillText(world.waveIndex === world.waveCount - 1 ? 'CONCLUIR FASE' : 'PRÓXIMA SALA', x, groundY() - 112);
+    ctx.restore();
+  }
+
+  function drawRoomTransition() {
+    const transition = world?.transition;
+    if (!transition) return;
+    const alpha = transition.swapped
+      ? Math.max(0, (transition.endAt - clock) / (transition.endAt - transition.swapAt))
+      : Math.min(1, (clock - transition.startAt) / (transition.swapAt - transition.startAt));
+    ctx.save();
+    ctx.fillStyle = `rgba(3,8,12,${alpha})`;
+    ctx.fillRect(0, 0, viewWidth, height);
+    if (alpha > .65) {
+      ctx.fillStyle = `rgba(245,224,184,${(alpha - .65) / .35})`;
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 38px "Barlow Condensed", sans-serif';
+      ctx.fillText(`SALA ${world.waveIndex + 1} / ${world.waveCount}`, viewWidth / 2, height / 2);
+    }
+    ctx.restore();
   }
 
   function drawNinja() {
@@ -714,6 +756,8 @@
       window.DashEffects.draw(ctx, cameraX, true);
       drawParticles();
     }
+    drawRoomExit();
+    drawRoomTransition();
     ctx.restore();
   }
 

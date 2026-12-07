@@ -92,7 +92,7 @@ function createRun(profile, mission, difficultyIndex) {
   const { areas, difficulties } = config;
   const loadout = [...profile.data.loadout];
   const keys = new Set();
-  const backDash = { cost: 8, cooldown: 2, duration: .18, speed: 850 * pace, tapWindow: .30 };
+  const backDash = { cost: 10, cooldown: 2, duration: .18, speed: 850 * pace, tapWindow: .30 };
   let lastDirectionTap = null;
   let gameState = 'playing';
   let clock = 0;
@@ -104,7 +104,7 @@ function createRun(profile, mission, difficultyIndex) {
   const waves = training ? [Array(5).fill('leaf')] : encounterWaves(areaIndex, road, stage, difficultyIndex);
   const wavePlan = waves.map(wave => wave.length);
   const roomEnemies = wavePlan.reduce((total, count) => total + count, 0);
-  let pendingWaveAt = null;
+  let transition = null;
   let enemies = [];
   let particles = [];
   const freeParticles = [];
@@ -289,10 +289,16 @@ function createRun(profile, mission, difficultyIndex) {
       return;
     }
     const count = waves[index].length;
+    const minLeft = Math.max(1, Math.floor(count / 2) - 1);
+    const maxLeft = Math.min(count - 1, Math.ceil(count / 2) + 1);
+    const leftCount = count > 1 ? minLeft + Math.floor(Math.random() * (maxLeft - minLeft + 1)) : Math.round(Math.random());
+    const sides = Array.from({length:count},(_,i)=>i<leftCount);
+    for(let i=sides.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sides[i],sides[j]]=[sides[j],sides[i]];}
+    let leftPosition = 0, rightPosition = 0;
     for (let i = 0; i < count; i++) {
       const kind = waves[index][i];
-      const left = (i + index) % 2 === 0;
-      spawnEnemy(kind, index, i, left, Math.floor(i / 2));
+      const left = sides[i];
+      spawnEnemy(kind, index, i, left, left ? leftPosition++ : rightPosition++);
     }
     const boss = enemies.find(enemy => !enemy.dead && enemy.boss);
     showToast(boss?.name || `Fase ${roomIndex + 1} · Estágio ${index + 1}/${wavePlan.length}`,
@@ -305,7 +311,7 @@ function createRun(profile, mission, difficultyIndex) {
     gateOpen = false;
     waveIndex = 0;
     waveTarget = wavePlan[0];
-    pendingWaveAt = null;
+    transition = null;
     enemies = [];
     particles = [];
     floaters = [];
@@ -325,6 +331,32 @@ function createRun(profile, mission, difficultyIndex) {
     player.facing = 1;
     player.grounded = true;
     spawnWave(0);
+  }
+
+  function enterNextRoom() {
+    waveIndex++;
+    waveTarget += wavePlan[waveIndex];
+    gateOpen = false;
+    enemies = [];
+    particles = [];
+    floaters = [];
+    impactWaves = [];
+    projectiles.length = 0;
+    magic.entities.length = 0;
+    magic.falling.length = 0;
+    enemyProjectiles = [];
+    player.comboSequence = null;
+    player.comboRecoveryUntil = 0;
+    player.ninjaAction = null;
+    player.ninjaRunTime = 0;
+    player.nextAttackAt = 0;
+    player.backDashRemaining = 0;
+    player.x = width * .32;
+    player.y = groundY() - player.h;
+    player.vx = player.vy = 0;
+    player.facing = 1;
+    player.grounded = true;
+    spawnWave(waveIndex);
   }
 
 
@@ -406,14 +438,11 @@ function createRun(profile, mission, difficultyIndex) {
       player.chakraRegen = stats.chakraRegen;
       showCombo(`NÍVEL ${profile.data.level}!`);
     }
-    if (kills >= roomEnemies) {
+    if (kills >= waveTarget) {
       gateOpen = true;
       enemyProjectiles = [];
-      finishRun(true);
-    } else if (kills >= waveTarget && pendingWaveAt === null) {
-      pendingWaveAt = clock + 1.2;
-      enemyProjectiles = [];
-      showToast('ESTÁGIO CONCLUÍDO', 'O próximo grupo está chegando.', 1100);
+      showToast(waveIndex === wavePlan.length - 1 ? 'FASE CONCLUÍDA' : 'SALA LIBERADA',
+        'Siga a seta e atravesse a saída à direita.', 3000);
     }
   }
 
@@ -474,6 +503,15 @@ function createRun(profile, mission, difficultyIndex) {
   }
 
   function update(dt) {
+    if (transition) {
+      clock += dt;
+      if (!transition.swapped && clock >= transition.swapAt) {
+        transition.swapped = true;
+        enterNextRoom();
+      }
+      if (clock >= transition.endAt) transition = null;
+      return;
+    }
     if (bossIntro) {
       bossIntro.remaining -= dt;
       if (bossIntro.remaining <= 0) bossIntro = null;
@@ -519,7 +557,13 @@ function createRun(profile, mission, difficultyIndex) {
     player.x += player.vx * (dashing ? Math.min(dt, player.backDashRemaining) : dt);
     player.backDashRemaining = Math.max(0, player.backDashRemaining - dt);
     player.x = Math.max(40, player.x);
-    if (!gateOpen) player.x = Math.min(width - 38, player.x);
+    if (gateOpen && player.x >= width - 38) {
+      player.x = width - 38;
+      if (waveIndex === wavePlan.length - 1) { finishRun(true); return; }
+      transition = { startAt:clock, swapAt:clock + .45, endAt:clock + .9, swapped:false };
+      return;
+    }
+    player.x = Math.min(width - 38, player.x);
     player.vy += 1750 * dt;
     player.y += player.vy * dt;
     player.grounded = false;
@@ -574,12 +618,6 @@ function createRun(profile, mission, difficultyIndex) {
     }
     updateEnemyProjectiles(dt);
     enemies = enemies.filter(enemy => !enemy.dead || enemy.deathTime < .65);
-    if (pendingWaveAt !== null && clock >= pendingWaveAt) {
-      pendingWaveAt = null;
-      waveIndex++;
-      waveTarget += wavePlan[waveIndex];
-      spawnWave(waveIndex);
-    }
     // Keep humanoid opponents from standing exactly on top of one another.
     for (let i = 0; i < enemies.length; i++) {
       for (let j = i + 1; j < enemies.length; j++) {
@@ -764,6 +802,7 @@ function createRun(profile, mission, difficultyIndex) {
     get finished() { return gameState !== 'playing'; },
     input(held, actions) {
       if (this.finished) return;
+      if (transition) return;
       if (bossIntro) {
         keys.clear();
         if (actions.includes('skipIntro')) bossIntro = null;
@@ -786,7 +825,7 @@ function createRun(profile, mission, difficultyIndex) {
     snapshot(after) {
       return {
         training,
-        gameState, areaIndex, difficultyIndex, roomIndex, waveIndex, waveCount: wavePlan.length,
+        gameState, areaIndex, difficultyIndex, roomIndex, waveIndex, waveCount: wavePlan.length, gateOpen, transition,
         waveEnemies: wavePlan[waveIndex], waveRemaining: waveTarget - kills,
         roomEnemies, kills,
         clock, bossIntro, player, enemies, particles, floaters,
