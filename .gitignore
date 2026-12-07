@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.log
+tmp/
+data/
+.local/
+documentacao/war-of-shinobi/
+documentacao/*.local.dpapi
+database.local.json

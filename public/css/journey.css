@@ -1,0 +1,60 @@
+.atlas-back {border:0;background:none;color:#e7be82;padding:0 0 .65rem;cursor:pointer;font:600 1rem 'Barlow Condensed',sans-serif}
+.atlas-heading,.atlas-mission,.atlas-key {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.atlas-heading {margin:0 0 .8rem}
+.atlas-heading h2,.atlas-mission h3 {margin:2px 0;color:#f7e6c9;line-height:1;font-family:'Barlow Condensed',sans-serif}
+.atlas-heading h2 {font-size:clamp(1.65rem,3vw,2.6rem)}
+#journey-tier {white-space:nowrap;color:#e5c387;font:500 .78rem 'DM Mono',monospace}
+.atlas-scroll {overflow-x:auto;border:1px solid #9d753e;background:#ba9859;box-shadow:0 8px 28px #0005}
+.atlas-chart {min-width:525px;position:relative;height:clamp(240px,36vh,390px);isolation:isolate;background:linear-gradient(#edd19920,#c6ac7540),url(../assets/estagios/mapa/atlas.jpg) center/cover;box-shadow:inset 0 0 28px #432d1670}
+.atlas-chart svg {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#5d422b;stroke-width:4;stroke-dasharray:7 5;stroke-linecap:round}
+.atlas-chart path.cleared {stroke:#295b45;stroke-dasharray:none}
+.atlas-node,.atlas-exit {position:absolute;transform:translate(-50%,-50%);font-family:'Barlow Condensed',sans-serif;cursor:pointer}
+.atlas-node {border-radius:50%;width:32px;height:32px;padding:0;color:#231c13;background:#ffe2a5;border:3px solid #60411e;box-shadow:0 2px 0 #473119;font-size:16px;font-weight:800}
+.atlas-node:disabled {background:#434950;color:#e0e3e4;border-color:#737a80;cursor:default;opacity:1}
+.atlas-node.cleared {background:#2f6150;color:white;border-color:#e9dfb4}
+.atlas-node.final {border-radius:5px}
+.atlas-node.available {background:#ffbd43;color:#382300;border-color:#7b450d}
+.atlas-node.selected:enabled {outline:3px solid #fff0b2;outline-offset:3px}
+.atlas-exit:disabled {cursor:default;background:#374049;color:#dbe0e2;border-color:#727b80}
+.atlas-exit:disabled small {color:#bec7cb}
+.atlas-key span::before {content:"";display:inline-block;width:.72em;height:.72em;border-radius:50%;margin-right:.35em;background:#ffbd43}
+.atlas-key .cleared::before {background:#49ab80}
+.atlas-key .locked::before {background:#737a80}
+.atlas-exit {left:84%;width:26%;max-width:180px;padding:5px;background:#37291deb;color:#fff3d5;border:1px solid #deb36e;box-shadow:0 2px 5px #0006;font-weight:700;line-height:1.1}
+.atlas-exit small {display:block;font:500 9px 'DM Mono',monospace;letter-spacing:.14em;color:#f4bd71;margin-bottom:3px}
+.atlas-key {justify-content:flex-start;gap:1.3rem;margin:8px 0 14px;font-size:.87rem;color:#c4b69e}
+.atlas-mission {border-top:1px solid #88623980;padding-top:12px}
+.atlas-mission h3 {font-size:1.5rem}.atlas-mission small {color:#c9bdac}
+.atlas-mission button {flex:none}
+@media (pointer:coarse), (max-width:820px), (max-height:580px) and (max-width:1000px) {
+  .hub-page[data-page="journey"].active {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto auto;
+    grid-template-areas:"back title" "map map" "key key" "mission mission";
+    gap:5px 12px;
+    padding:6px 10px;
+  }
+  .atlas-back { grid-area:back; align-self:center; padding:4px 0; min-height:36px; font-size:.9rem; }
+  .atlas-heading { grid-area:title; margin:0; gap:6px; }
+  .atlas-heading h2 { font-size:clamp(1.1rem,3vw,1.5rem); }
+  .atlas-heading .eyebrow,.atlas-mission .eyebrow { display:block; margin:0; font-size:.63rem; letter-spacing:.04em; }
+  #journey-tier { font-size:.65rem; }
+  .atlas-scroll { grid-area:map; min-height:0; min-width:0; overflow:auto; }
+  .atlas-chart { height:100%; min-height:184px; }
+  .atlas-key { grid-area:key; margin:0; gap:.8rem; font-size:.75rem; }
+  .atlas-mission { grid-area:mission; gap:8px; padding-top:5px; }
+  .atlas-mission h3 { font-size:1.15rem; }
+  .atlas-mission small { display:block; font-size:.78rem; line-height:1.15; }
+  .atlas-mission .primary-button { min-width:0; min-height:44px; padding:6px 12px; font-size:1rem; }
+}
+@media (max-width:520px) and (orientation:portrait) {
+  .hub-page[data-page="journey"].active {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr) auto auto;
+    grid-template-areas:"back" "title" "map" "key" "mission";
+  }
+  .atlas-back { justify-self:start; }
+  .atlas-mission { flex-direction:column; align-items:stretch; }
+}
+

@@ -1,0 +1,108 @@
+# Sistema de Combate e Fórmulas do StickManFight (Shinobi Online)
+
+O sistema de combate do **Shinobi Online** opera em tempo real a 60 quadros por segundo, combinando ações físicas de combo básico, pulos, esquivas, uso de poções e lançamento de jutsus elementais baseados em consumo e regeneração de Chakra.
+
+---
+
+## 1. Estatísticas de Combate do Jogador (`combatStats`)
+
+### Pontos distribuíveis de atributo
+
+Cada nível concede cinco pontos de atributo, independentes dos pontos do Grimório. Não há limite por atributo. A aba Jogador → Herói mostra os pontos restantes, os bônus efetivos somados com nível e equipamento e a opção de devolver os pontos distribuídos.
+
+| Atributo | Ganho por ponto | Fórmula adicional | Limite |
+|---|---:|---|---:|
+| Taijutsu | +0,35 de ataque | Ataque = 15 + Força antiga × 1,5 + Taijutsu × 0,35 + (nível − 1) + equipamento | 50 |
+| Chakra | +3 de Chakra máximo | Chakra máximo = 100 + Chakra × 3 | 50 |
+| Defesa | +0,4 de defesa | Defesa = 5 + Defesa antiga × 1,1 + Defesa × 0,4 + (nível − 1) × 0,25 + equipamento | 50 |
+| Agilidade | +0,4% de velocidade | Multiplicador = limitar a 0,75–1,35 [1 + velocidade antiga × 0,025 + Agilidade × 0,004 + equipamento] | 50 |
+
+Com 50 pontos em Agilidade, o ganho dos atributos é +20%, antes dos itens. A velocidade final não ultrapassa +35%. A redução de dano recebido usa defesa × 4 / (100 + defesa × 4), de modo que cada novo ponto de defesa tem retorno menor conforme o personagem fica mais resistente.
+
+O resumo mostra o aumento percentual do ataque em relação ao valor base 15, a redução efetiva de dano, a velocidade total e o Chakra máximo. Taijutsu afeta golpes básicos e jutsus. Agilidade afeta movimento, ataques básicos e a recuperação do combo.
+
+Os atributos efetivos do ninja na arena são calculados combinando os bônus fixos de nível, a distribuição de pontos de atributos nos melhoramentos de base e os bônus somados de todos os itens equipados:
+
+$$\text{Max HP} = 100 + (\text{Vitality} \times 12) + ((\text{Level} - 1) \times 8) + \text{Gear HP}$$
+
+$$\text{Attack} = 15 + (\text{Strength} \times 1.5) + (\text{Level} - 1) + \text{Gear Attack}$$
+
+$$\text{Defense} = 5 + (\text{Defense Stat} \times 1.1) + ((\text{Level} - 1) \times 0.25) + \text{Gear Defense}$$
+
+$$\text{Dodge} = \min\left(0.35, \, 0.03 + (\text{Dodge Stat} \times 0.01) + \text{Gear Dodge}\right)$$
+
+$$\text{Critical} = \min\left(0.50, \, 0.05 + (\text{Critical Stat} \times 0.01) + \text{Gear Critical}\right)$$
+
+$$\text{Critical Damage} = 1.5 + \text{Gear Critical Damage}$$
+
+$$\text{Speed Multiplier} = \max\left(0.75, \, \min\left(1.35, \, 1 + (\text{Attack Speed Stat} \times 0.025) + \text{Gear Speed}\right)\right)$$
+
+---
+
+## 2. Fórmulas de Dano e Golpes
+
+Quando o jogador realiza um ataque físico básico ou lança um jutsu elemental, o dano final desferido contra o inimigo é computado pela seguinte função de cálculo:
+
+$$\text{Dano Bruto} = \text{Base Damage do Ataque} \times \left(\frac{\text{Attack Total}}{15}\right) \times \left(1 + \max(0, \text{Skill Rank} - 1) \times 0.12\right)$$
+
+$$\text{Dano Final} = \begin{cases} 
+\text{Dano Bruto} \times \text{Critical Damage} & (\text{se } \text{Random} < \text{Critical Rate}) \\ 
+\text{Dano Bruto} & (\text{caso contrário}) 
+\end{cases}$$
+
+- **Movimento horizontal.** A corrida base é de 182,5 px/s. Nos primeiros 0,26 s no chão, o personagem anda a 60% dessa velocidade (109,5 px/s). O multiplicador de velocidade do personagem se aplica às duas velocidades.
+- **Ataques básicos.** Sem bônus, o combo acerta aos 200, 700 e 1.200 ms. A animação termina aos 1.400 ms e o próximo combo fica disponível aos 2.000 ms. Divida esses tempos pelo multiplicador de velocidade do personagem para obter os tempos com equipamento e melhorias. Cada acerto físico bem-sucedido de taijutsu regenera 6 de Chakra, com limite de 18.
+- **Esquiva (`Dodge`)**: Antes de aplicar o dano ao jogador, o sistema verifica se a taxa de esquiva evita totalmente o golpe recebido (`Math.random() < stats.dodge`).
+
+---
+
+## 3. Gestão de Chakra
+
+O Chakra é o recurso vital utilizado para canalizar técnicas elementais (Jutsus). Suas regras de funcionamento na arena são:
+
+- **Capacidade Máxima**: 100 pontos padrão (`config.chakra.max`).
+- **Regeneração Passiva**: 3 pontos por segundo em pé ou em movimento (`regenPerSecond`).
+- **Regeneração Agachada**: 15 pontos por segundo quando o ninja está agachado (`crouchRegenPerSecond`).
+- **Regeneração por Taijutsu**: +6 de chakra por golpe básico bem-sucedido em inimigos, limitado a +18 por sequência (`taijutsuPerHit`).
+- **Custos dos jutsus** variam por técnica. No nível 3 da técnica, o custo diminui. Consulte os valores no [grimório](07-grimorio-danos-e-comportamentos.md).
+
+---
+
+## 4. Progressão de Nível e Experiência (`XP`)
+
+A cada nível, aumenta o XP necessário para a próxima subida. Use \(n = \text{nível atual} - 1\).
+
+$$\text{XP necessário} = 300 + 125n + 5n^2$$
+
+Consulte os custos individuais e o total acumulado desde o nível 1 na [tabela de experiência por nível](08-experiencia-por-nivel.md).
+
+Cada subida de nível concede **5 pontos de habilidade** (`elements.pointsPerLevel`) para o Grimório e **5 pontos de atributo** (`attributePoints`) para distribuir em Jogador → Herói. São reservas independentes.
+
+---
+
+## 5. Escalonamento de Dificuldade da Campanha
+
+| Dificuldade | Vida | Dano | Quantidade | Chance de elite | XP | Chance de drop |
+|---|---:|---:|---:|---:|---:|---:|
+| Fácil | 100% | 100% | 100% | 0% | 1× | 1× |
+| Médio | 130% | 125% | 110% | 5% | 1,3× | 1,2× |
+| Difícil | 170% | 160% | 120% | 10% | 1,7× | 1,5× |
+| Hardcore | 220% | 200% | 130% | 20% | 2,2× | 2× |
+
+A quantidade é arredondada por fase e limitada a 15 por estágio. A promoção é sorteada por inimigo comum. Um promovido recebe mais 35% de vida e 15% de dano, resiste à interrupção de golpes e pode recuar diante de um jutsu. Chefes mantêm a vaga reservada no último estágio.
+
+No Médio, atiradores recuam enquanto preparam outro disparo. No Difícil, os inimigos também reagem aos projéteis do jogador. No Hardcore, alternam ataques com recuperação curta e longa. As técnicas próprias dos locais se aplicam desde o Fácil.
+
+O multiplicador de XP incide sobre a recompensa do mesmo tipo de inimigo na mesma região. No Fácil, as chances padrão de equipamento por abate são de 5% para comuns, 8% para pesados, 15% para elites promovidos e 100% para chefes. As outras dificuldades aplicam o multiplicador da tabela. O item sempre vem da lista da criatura derrotada.
+
+Após 17 abates de criaturas com tabela padrão sem receber equipamento, a próxima criatura com tabela padrão garante um item. A contagem acompanha o personagem entre fases e sessões, pausa com o inventário cheio e volta a zero ao receber um drop. Criaturas com tabela personalizada na aba Desenvolvedor usam as chances configuradas e ficam fora da garantia.
+
+Consulte as mecânicas de cada região e as contagens de cada estágio no [guia de progressão](06-progressao-da-campanha.md).
+
+## Dash direcional
+
+Toque duas vezes em até 0,30 s na mesma direção (A/D, setas ou botões de movimento do mobile). O dash avança nessa direção, para frente ou para trás em relação à orientação inicial. O primeiro toque define a orientação de referência mesmo se a caminhada virar o personagem antes do segundo. Custa 8 de chakra, tem recarga de 2 segundos e dura 0,18 s, a 850 px/s (cerca de 153 px em condições normais). Respeita os limites da arena e efeitos de lentidão. Funciona no chão e no ar, durante a subida ou a queda do salto. O dash é horizontal e mantém a gravidade e a velocidade vertical do salto. Exige não estar atordoado, em combo ou conjurando. Durante o dash, golpes, jutsus e salto ficam bloqueados. Não concede invulnerabilidade. Não há ícone, mensagem ou contador de recarga.
+
+A orientação responde durante combos e preparação dos jutsus; técnicas já emitidas mantêm sua trajetória. No cliente, a sprite acompanha a direção pressionada sem aguardar a próxima resposta HTTP. Ao sobrepor direções no teclado ou no toque, a última pressionada prevalece. Isso não aumenta a velocidade dos ataques.
+
+O dash usa uma animação de substituição: a sprite desaparece durante o deslocamento, deixa silhuetas residuais que se dissolvem e reaparece com fumaça na chegada. Os efeitos respeitam a opção de efeitos visuais e a redução de flashes, com menos nuvens no mobile. A animação é cosmética, sem alterar custo, recarga, dano ou invulnerabilidade.

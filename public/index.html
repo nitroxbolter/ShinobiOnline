@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111814">
+  <meta name="description" content="Shinobi Online é um jogo de plataforma 2D de combate e combos.">
+  <title>Shinobi Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=training-room-2">
+  <link rel="stylesheet" href="css/journey.css?v=mapa-mobile">
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="world" aria-label="Arena do jogo Shinobi Online"></canvas>
+
+    <header class="topbar">
+      <div class="stage-head">
+        <strong id="room-title">Aldeia da Folha</strong>
+        <small id="room-progress"></small>
+      </div>
+    </header>
+    <button type="button" class="exit-room" id="exit-room" aria-label="Voltar ao mapa"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+
+    <div class="skill-health" aria-label="Vida e chakra do jogador">
+      <div class="skill-health-label"><span data-ninja-name>Ninja</span><strong id="hp-text">100 / 100</strong></div><div class="bar-track health-track"><i id="hp-fill"></i></div>
+      <div class="skill-health-label chakra-label"><span>CHAKRA</span><strong id="chakra-text">100 / 100</strong></div><div class="bar-track chakra-track"><i id="chakra-fill"></i></div>
+    </div>
+
+    <div class="room-toast" id="room-toast" role="status" aria-live="polite">
+      <span class="toast-kicker">OBJETIVO</span><strong id="toast-title">A clareira está tomada</strong><small id="toast-copy">Derrote os monstros para abrir o caminho.</small>
+    </div>
+
+    <div class="combo-float" id="combo-float" aria-live="polite"></div>
+
+    <nav class="skillbar" aria-label="Magias">
+      <div class="skill-row">
+        <button class="skill-slot" data-skill="1" aria-label="Atalho 1" disabled><span class="skill-key">1</span><canvas width="120" height="120" aria-hidden="true"></canvas><span class="skill-cooldown"></span></button>
+        <button class="skill-slot" data-skill="2" aria-label="Atalho 2" disabled><span class="skill-key">2</span><canvas width="120" height="120" aria-hidden="true"></canvas><span class="skill-cooldown"></span></button>
+        <button class="skill-slot" data-skill="3" aria-label="Atalho 3" disabled><span class="skill-key">3</span><canvas width="120" height="120" aria-hidden="true"></canvas><span class="skill-cooldown"></span></button>
+        <button class="skill-slot" data-skill="4" aria-label="Atalho 4" disabled><span class="skill-key">4</span><canvas width="120" height="120" aria-hidden="true"></canvas><span class="skill-cooldown"></span></button>
+      </div>
+    </nav>
+
+    <div class="touch-controls" aria-label="Controles de toque">
+      <div class="touch-direction">
+        <button type="button" data-hold="left" aria-label="Mover para a esquerda">◀</button>
+        <button type="button" data-hold="crouch" aria-label="Abaixar e recuperar chakra">▼</button>
+        <button type="button" data-hold="right" aria-label="Mover para a direita">▶</button>
+      </div>
+      <div class="touch-action">
+        <button type="button" data-touch-action="jump" aria-label="Pular">↑<small>PULAR</small></button>
+        <button type="button" data-touch-action="attack" aria-label="Ataque básico">✦<small>ATACAR</small></button>
+      </div>
+    </div>
+
+    <section class="screen-layer" id="screen-layer">
+      <section class="welcome-card" id="welcome">
+        <h1>SHINOBI <em>ONLINE</em></h1>
+        <button type="button" class="primary-button" id="welcome-play" disabled>JOGAR</button>
+        <p id="welcome-status" role="status">Conectando ao servidor…</p>
+        <div class="account-panel welcome-account" data-account-panel hidden></div>
+      </section>
+      <div class="screen-card start-card hidden" id="start-card">
+        <div class="hub-layout">
+          <nav class="hub-nav" aria-label="Menu principal">
+            <button type="button" class="active" data-menu="play" aria-label="Jogar" title="Jogar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l12 8-12 8z"/></svg></button>
+            <button type="button" data-menu="player" aria-label="Jogador" title="Jogador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0z M4 21v-2a8 6 0 0 1 16 0v2z"/></svg></button>
+            <button type="button" data-menu="skills" aria-label="Grimório" title="Grimório"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1z M12 6v14 M6 9l3 1 M15 10l3-1"/></svg></button>
+            <button type="button" data-menu="shop" aria-label="Loja" title="Loja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-6h14l2 6 M3 10q2 5 5 0 2 5 4 0 3 5 5 0 2 4 4 0 M5 13v7h14v-7 M9 20v-6h5v6"/></svg></button>
+            <button type="button" data-menu="settings" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8m4 0h4 M4 12h2m4 0h10 M4 18h10m4 0h2 M16 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M10 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M18 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></button>
+          </nav>
+          <div class="hub-content">
+            <div class="training-banner" id="training-banner" hidden><strong>MODO DE TREINO</strong><div class="training-banner-actions"><button type="button" id="training-return">Salvar e voltar ao treino</button><button type="button" id="training-exit">Encerrar teste</button></div></div>
+            <section class="hub-page active" data-page="play">
+              <div class="page-heading"><div><span class="eyebrow">MAPA DA JORNADA</span><h2>PAÍSES E TERRITÓRIOS</h2></div><p>Complete uma rota no Fácil para abrir o território de destino.</p></div>
+              <div class="map-picker">
+                <div class="area-carousel">
+                  <button type="button" class="carousel-arrow" id="area-prev" aria-label="Mapa anterior" aria-controls="area-card" disabled><span aria-hidden="true">‹</span></button>
+                  <article class="area-card" id="area-card" aria-live="polite">
+                    <strong>Aldeia da Folha</strong>
+                    <small>País do Fogo</small>
+                    <span class="area-state">SELECIONADO</span>
+                  </article>
+                  <button type="button" class="carousel-arrow" id="area-next" aria-label="Próximo mapa" aria-controls="area-card"><span aria-hidden="true">›</span></button>
+                </div>
+                <div class="difficulty-list" id="difficulty-list" role="group" aria-label="Dificuldade"></div>
+                <div class="area-actions">
+                  <button class="primary-button" id="start-button" disabled>INICIAR MAPA</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="hub-page" data-page="journey" aria-labelledby="journey-name">
+              <button type="button" id="journey-back" class="atlas-back">‹ &nbsp; Territórios</button>
+              <header class="atlas-heading"><div><span class="eyebrow" id="journey-country"></span><h2 id="journey-name"></h2></div><span id="journey-tier"></span></header>
+              <div class="atlas-scroll"><div class="atlas-chart" id="journey-chart" aria-label="Mapa de fases"></div></div>
+              <div class="atlas-key"><span>Disponível</span><span class="cleared">Concluída ✓</span><span class="locked">Bloqueada</span></div>
+              <div class="atlas-mission"><div aria-live="polite"><span class="eyebrow" id="journey-number"></span><h3 id="journey-mission"></h3><small id="journey-note"></small></div><button type="button" class="primary-button" id="journey-fight">JOGAR FASE</button></div>
+            </section>
+
+            <section class="hub-page player-page" data-page="player">
+              <div class="player-heading"><h2>JOGADOR</h2><div class="hub-wallet"><span>NÍVEL <b data-rpg-level>1</b></span><span class="coin-mark" aria-hidden="true">◆</span><span><b data-rpg-coins>0</b> moedas</span></div></div>
+              <nav class="player-tabs" aria-label="Menu do jogador">
+                <button type="button" data-player-tab="hero">Herói</button>
+                <button type="button" data-player-tab="appearance">Aparência</button>
+                <button type="button" data-player-tab="equipment">Equipamentos</button>
+              </nav>
+              <section class="player-panel" data-player-panel="hero" aria-label="Herói">
+                <div class="hero-overview">
+                  <div class="hero-portrait"><span aria-hidden="true">忍</span><strong data-ninja-name>Ninja</strong><small>Lutador</small></div>
+                  <div class="hero-progress"><div id="hero-stat-summary" class="stat-summary"></div><div class="xp-label"><span>EXPERIÊNCIA</span><b id="hero-xp-text">0 / 100 XP</b></div><div class="xp-track"><i id="hero-xp-fill"></i></div></div>
+                </div>
+                <section class="hero-attributes" aria-labelledby="attributes-title">
+                  <header class="attributes-heading">
+                    <div><h3 id="attributes-title">ATRIBUTOS</h3><p>Distribua os pontos ganhos ao subir de nível.</p></div>
+                    <div class="attributes-actions">
+                      <strong><b id="attribute-points">0</b> PONTOS DISPONÍVEIS</strong>
+                      <button type="button" id="reset-attributes" disabled>RESETAR ATRIBUTOS</button>
+                    </div>
+                  </header>
+                  <div class="attribute-grid" id="attribute-grid"></div>
+                  <section class="attribute-bonuses" aria-live="polite">
+                    <h3>BÔNUS ATUAIS</h3><div id="attribute-bonus-summary"></div>
+                  </section>
+                </section>
+              </section>
+
+            <section class="player-panel" data-player-panel="appearance">
+              <div class="page-heading"><h2 id="appearance-title">APARÊNCIA DO NINJA</h2></div>
+              <div class="ninja-customizer">
+                <div class="ninja-previews">
+                  <canvas id="ninja-side" width="96" height="96" role="img" aria-label="Ninja de lado"></canvas>
+                  <strong data-ninja-name>Ninja</strong>
+                </div>
+                <div class="ninja-options">
+                  <h3>Cabelo</h3>
+                  <div class="hair-picker">
+                    <button type="button" class="carousel-arrow" id="hair-prev" aria-label="Cabelo anterior"><span aria-hidden="true">‹</span></button>
+                    <div class="hair-preview">
+                      <canvas id="ninja-hair-preview" width="56" height="56" aria-hidden="true"></canvas>
+                      <strong id="ninja-hair-name" aria-live="polite">Espetado</strong>
+                    </div>
+                    <button type="button" class="carousel-arrow" id="hair-next" aria-label="Próximo cabelo"><span aria-hidden="true">›</span></button>
+                  </div>
+                  <label class="hair-color-field">Cor do cabelo <input id="ninja-hair-color" type="color" value="#51465c"></label>
+                  <p id="ninja-helmet-hint" hidden>O capacete cobre o cabelo na prévia do corpo e no jogo.</p>
+                  <h3 id="ninja-skin-label">Tom de pele <small id="ninja-skin-name" aria-live="polite"></small></h3>
+                  <div class="skin-palette" id="ninja-skin-palette" role="group" aria-labelledby="ninja-skin-label"></div>
+                  <form id="ninja-name-form" class="ninja-name-form">
+                    <label for="ninja-name-input">Nome do personagem</label>
+                    <div><input type="text" id="ninja-name-input" maxlength="24" autocomplete="off" enterkeyhint="done" required><button id="save-ninja-name" type="submit">SALVAR</button></div>
+                    <fieldset id="base-choice" hidden>
+                      <legend>Elemento inicial</legend>
+                      <div id="creation-elements" class="element-options" role="group" aria-label="Elemento inicial"></div>
+                      <small>Seu elemento inicial é permanente.</small>
+                    </fieldset>
+                    <p id="base-element-note" hidden></p>
+                    <button id="create-ninja" type="submit" hidden>CRIAR NINJA</button>
+                  </form>
+                </div>
+              </div>
+            </section>
+
+            <section class="player-panel" data-player-panel="equipment" aria-label="Equipamentos">
+              <div class="equipment-layout">
+                <div class="equipment-slots" aria-label="Equipamentos do herói">
+                  <canvas id="equipment-hero" width="144" height="240" role="img" aria-label="Herói equipado"></canvas>
+                  <button type="button" data-equip="helmet">CAPACETE</button>
+                  <button type="button" data-equip="armor">ARMADURA</button>
+                  <button type="button" data-equip="weapon">ARMA</button>
+                  <button type="button" data-equip="gloves">LUVAS</button>
+                  <button type="button" data-equip="pants">CALÇAS</button>
+                  <button type="button" data-equip="boots">BOTAS</button>
+                  <button type="button" data-equip="back">COSTAS</button>
+                  <button type="button" data-equip="accessory">ACESSÓRIO</button>
+                  <button type="button" data-equip="scroll">PERGAMINHO</button>
+                </div>
+                <div class="inventory-panel">
+                  <div class="inventory-heading">
+                    <h3>INVENTÁRIO <span id="inventory-count">0 / 30</span></h3>
+                    <button type="button" id="sell-inventory" disabled>VENDER TODOS</button>
+                  </div>
+                  <div class="inventory-grid" id="inventory-grid"></div>
+                  <div class="item-detail" id="item-detail"><p>Selecione um item para ver seus atributos.</p></div>
+                </div>
+              </div>
+            </section>
+
+            </section>
+
+            <section class="hub-page" data-page="skills">
+              <div class="page-heading"><h2>GRIMÓRIO ELEMENTAL</h2><div class="hub-wallet"><b id="skill-points">0</b> PONTOS RESTANTES</div></div>
+              <div id="spellbook"></div>
+            </section>
+
+            <section class="hub-page" data-page="shop">
+              <div class="page-heading"><h2>LOJA</h2><div class="hub-wallet"><span class="coin-mark">◆</span><b data-rpg-coins>0</b></div></div>
+              <h3 class="supply-heading">Suprimentos</h3>
+              <div class="shop-grid" id="supply-shop"></div>
+              <h3 class="supply-heading">Equipamentos comuns</h3>
+              <div class="shop-toolbar"><label>Tipo de item <select id="shop-family"><option value="all">Todos</option></select></label></div>
+              <div class="shop-grid" id="shop-grid"></div>
+            </section>
+
+            <section class="hub-page" data-page="settings">
+              <div class="page-heading"><div><span class="eyebrow">PREFERÊNCIAS SALVAS</span><h2>CONFIGURAÇÕES</h2></div></div>
+              <nav class="player-tabs settings-tabs" role="tablist" aria-label="Configurações">
+                <button type="button" role="tab" id="settings-tab-general" data-settings-tab="general" aria-controls="settings-general" aria-selected="true" aria-pressed="true">Geral</button>
+                <button type="button" role="tab" id="settings-tab-account" data-settings-tab="account" aria-controls="settings-account" aria-selected="false" aria-pressed="false">Conta</button>
+              </nav>
+              <div id="settings-general" data-settings-panel="general" role="tabpanel" aria-labelledby="settings-tab-general">
+              <div class="settings-list">
+                <button type="button" class="settings-fullscreen" data-fullscreen aria-label="Ativar tela cheia" aria-pressed="false">TELA CHEIA</button>
+                <label><span><strong>SOM DO JOGO</strong><small>Silencia a música e os efeitos juntos.</small></span><input type="checkbox" data-setting="soundEnabled" checked></label>
+                <label class="volume-setting"><strong>MÚSICA</strong><input type="range" id="music-volume" data-setting="musicVolume" min="0" max="100" value="35"><output for="music-volume">35%</output></label>
+                <label class="volume-setting"><strong>EFEITOS SONOROS</strong><input type="range" id="effects-volume" data-setting="effectsVolume" min="0" max="100" value="65"><output for="effects-volume">65%</output></label>
+                <label><span><strong>EFEITOS VISUAIS</strong><small>Faíscas e partículas dos golpes.</small></span><input type="checkbox" data-setting="effects" checked></label>
+                <label><span><strong>REDUZIR FLASHES</strong><small>Suaviza clarões e brilhos de impacto.</small></span><input type="checkbox" data-setting="reducedFlashes"></label>
+                <label><span><strong>TREMOR DE TELA</strong><small>Impactos fortes movimentam a arena.</small></span><input type="checkbox" data-setting="screenShake" checked></label>
+                <label><span><strong>QUALIDADE DAS PARTÍCULAS</strong><small>Quantidade de efeitos em combate.</small></span><select data-setting="particles"><option value="high">ALTA</option><option value="low">BAIXA</option></select></label>
+              </div>
+              <div class="settings-access">
+                <form id="developer-access-form">
+                  <label>Acesso restrito<input id="developer-password" type="password" required maxlength="128" placeholder="Senha de acesso" autocomplete="off"></label>
+                  <button type="submit">Desbloquear</button>
+                </form>
+                <p id="developer-access-status" role="status"></p>
+                <button type="button" id="open-developer" hidden>Abrir painel de desenvolvedor</button>
+              </div>
+              </div>
+              <div id="settings-account" data-settings-panel="account" role="tabpanel" aria-labelledby="settings-tab-account" hidden>
+                <div class="account-panel settings-account-card" data-account-panel hidden></div>
+              </div>
+            </section>
+
+            <section class="hub-page" data-page="developer">
+              <div class="page-heading"><h2>Desenvolvedor</h2></div>
+              <nav class="dev-tabs" aria-label="Catálogos do desenvolvedor">
+                <button type="button" data-dev-tab="training" aria-controls="dev-panel-training" aria-pressed="false">Sala de teste</button>
+                <button type="button" data-dev-tab="items" aria-controls="dev-panel-items" aria-pressed="false">Itens</button>
+                <button type="button" data-dev-tab="stages" aria-controls="dev-panel-stages" aria-pressed="false">Estágios</button>
+                <button type="button" data-dev-tab="creatures" aria-controls="dev-panel-creatures" aria-pressed="true">Criaturas</button>
+                <button type="button" data-dev-tab="jutsus" aria-controls="dev-panel-jutsus" aria-pressed="false">Jutsus</button>
+                <button type="button" data-dev-tab="effects" aria-controls="dev-panel-effects" aria-pressed="false">Efeitos</button>
+                <button type="button" data-dev-tab="specials" aria-controls="dev-panel-specials" aria-pressed="false">Especiais</button>
+              </nav>
+              <p id="dev-summary" role="status"></p>
+              <div id="dev-panel-training" hidden>
+                <div class="training-intro"><h3>Treino livre</h3><p>Equipe itens e jutsus nas mesmas telas do personagem.</p></div>
+                <div class="training-actions"><button type="button" id="training-enter">Ativar treino</button><button type="button" data-training-preset="basic">Conjunto básico</button><button type="button" data-training-preset="best">Melhores equipamentos</button></div>
+                <div class="training-actions"><button type="button" data-training-menu="equipment" disabled>Equipamentos</button><button type="button" data-training-menu="skills" disabled>Grimório</button><button type="button" class="primary-button" id="training-start" disabled>Entrar na sala</button></div>
+                <p id="training-status" role="status"></p>
+              </div>
+              <div id="dev-panel-items" hidden><div class="dev-item-list" id="dev-items"></div></div>
+              <div id="dev-panel-stages" hidden>
+                <div class="dev-controls">
+                  <label>Local<select id="dev-area"></select></label>
+                  <label>Percurso<select id="dev-route"><option value="0">Dentro do local</option><option value="1">Caminho até o local</option></select></label>
+                  <label>Fase<select id="dev-room"></select></label>
+                  <label>Dificuldade<select id="dev-difficulty"></select></label>
+                </div>
+                <p id="dev-stage-total"></p><div id="dev-waves"></div>
+              </div>
+              <div id="dev-panel-creatures">
+                <div class="dev-creature-layout">
+                  <div><h3>Criaturas <span id="dev-creature-count"></span></h3><div class="dev-creature-list" id="dev-creatures"></div></div>
+                  <article class="dev-inspector"><h3 id="dev-creature-title"></h3>
+                    <canvas id="dev-size-grid" width="360" height="205" role="img" aria-label="Criatura em repouso com caixa de colisão"></canvas>
+                    <div id="dev-creature-detail"></div>
+                    <h4>Itens que pode deixar</h4><p class="dev-note" id="dev-drop-rate"></p><div id="dev-drops"></div>
+                    <details id="dev-loot-editor" hidden><summary>Editar drops desta criatura</summary>
+                      <form id="dev-loot-form">
+                        <div class="dev-controls"><label>Chance no Fácil (%)<input id="dev-chance" type="number" step="0.01" min="0" max="100" required></label>
+                          <label id="dev-elite-label">Como elite (%)<input id="dev-elite-chance" type="number" step="0.01" min="0" max="100" required></label></div>
+                        <fieldset id="dev-loot-options"><legend>Itens possíveis</legend></fieldset>
+                        <button type="submit">Salvar drops</button><span role="status" id="dev-loot-status"></span>
+                      </form></details>
+                  </article>
+                </div>
+              </div>
+              <div id="dev-panel-jutsus" hidden><div class="dev-jutsu-list" id="dev-jutsus"></div></div>
+              <div id="dev-panel-effects" hidden><div class="dev-item-list" id="dev-effects"></div></div>
+              <div id="dev-panel-specials" hidden>
+                <p class="dev-note">Equipamentos obtidos de criaturas podem vir com um bônus. A raridade define quais bônus podem sair e o valor de cada um. O roubo recupera uma porcentagem do dano efetivamente causado. Somando os equipamentos, o limite é de 20% para vida e 30% para chakra.</p>
+                <div class="dev-table-wrap" id="dev-specials"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <p class="asset-status" id="asset-status" role="status">Carregando animações…</p>
+        <div id="rpg-message" class="rpg-message" role="status"></div>
+      </div>
+      <div class="screen-card end-card hidden" id="end-card">
+        <div class="card-symbol" id="end-symbol">✦</div>
+        <p class="eyebrow" id="end-eyebrow">JORNADA CONCLUÍDA</p>
+        <h2 id="end-title">A FLORESTA RESPIRA</h2>
+        <p class="intro" id="end-copy"></p>
+        <div class="end-actions">
+          <button class="secondary-button" id="restart-button">JOGAR DE NOVO</button>
+          <button class="primary-button" id="next-phase-button" hidden>PRÓXIMA FASE</button>
+          <button class="secondary-button" id="menu-button">VOLTAR AO MAPA</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="boss-intro" hidden aria-label="Apresentação do chefe">
+      <canvas width="240" height="190" aria-hidden="true"></canvas>
+      <small>CHEFE DA SALA</small><strong></strong>
+      <button type="button">Pular apresentação</button>
+    </section>
+    <div class="vignette"></div>
+  </main>
+  <script src="js/arena/ninja-doll.js?v=hidden-bags-scrolls-1" defer></script>
+  <script src="js/catalogos/enemy-catalog.js?v=mist-masters" defer></script>
+  <script src="js/arena/enemy-frames.js?v=mist-masters" defer></script>
+  <script src="assets/estagios/templates.js" defer></script>
+  <script src="js/catalogos/journey.js" defer></script>
+  <script src="js/catalogos/rpg-config.js?v=atributos-1" defer></script>
+  <script src="js/catalogos/elements.js?v=all-fire-burn-1" defer></script>
+  <script src="js/arena/elemental-art.js?v=jutsu-sprites" defer></script>
+  <script src="js/arena/jutsu-effects.js?v=jutsu-sprites" defer></script>
+  <script src="js/catalogos/item-database.js?v=common-shop" defer></script>
+  <script src="js/interface/save-system.js?v=training-room-2" defer></script>
+  <script src="js/arena/game-audio.js?v=shippuden-1" defer></script>
+  <script src="js/interface/chakra-ui.js?v=player-grimoire-2" defer></script>
+  <script src="js/interface/dev-ui.js?v=training-room-2" defer></script>
+  <script src="js/interface/rpg-ui.js?v=training-room-2" defer></script>
+  <script src="js/interface/journey-ui.js" defer></script>
+  <script src="js/arena/dash-effects.js?v=substitution-1" defer></script>
+  <script src="js/arena/status-effects.js?v=burn-particles-3" defer></script>
+  <script src="js/arena/game.js?v=training-room-2" defer></script>
+</body>
+</html>

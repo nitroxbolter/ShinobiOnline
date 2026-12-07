@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shinobi Online (StickManFight) - Documentação Oficial & Wiki</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        shinobi: {
+                            900: '#07080b',
+                            800: '#0e1117',
+                            700: '#161b26',
+                            600: '#212838',
+                            500: '#2d374d',
+                            400: '#465370',
+                            accent: '#ff4b4b', // Vermelho fogo
+                            blue: '#3b82f6',    // Azul elétrico
+                            glow: '#00ffff'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom scrollbar & glassmorphism & neon effects */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07080b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212838;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff4b4b;
+        }
+        .glow-red {
+            text-shadow: 0 0 10px rgba(255, 75, 75, 0.6), 0 0 20px rgba(255, 75, 75, 0.4), 0 0 30px rgba(255, 75, 75, 0.2);
+        }
+        .glow-blue {
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.6), 0 0 20px rgba(59, 130, 246, 0.4), 0 0 30px rgba(59, 130, 246, 0.2);
+        }
+        .neon-border-red {
+            box-shadow: 0 0 15px rgba(255, 75, 75, 0.25), inset 0 0 15px rgba(255, 75, 75, 0.1);
+            border-color: rgba(255, 75, 75, 0.5);
+        }
+        .neon-border-blue {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.25), inset 0 0 15px rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        .glass-card {
+            background: rgba(14, 17, 23, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            background: rgba(22, 27, 38, 0.85);
+            border-color: rgba(255, 75, 75, 0.4);
+            box-shadow: 0 0 30px rgba(255, 75, 75, 0.15), 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            transform: translateY(-2px);
+        }
+        .formula-box {
+            background: #07080b;
+            border-left: 4px solid #ff4b4b;
+            font-family: 'JetBrains Mono', monospace;
+            position: relative;
+        }
+        .copied-tooltip {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #22c55e;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .copied-tooltip.show {
+            opacity: 1;
+        }
+        /* Fade transition for search/tabs */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .highlight-search {
+            background-color: rgba(234, 179, 8, 0.3);
+            color: #fde047;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-shinobi-900 text-slate-100 font-sans antialiased min-h-screen flex flex-col md:flex-row selection:bg-red-500 selection:text-white">
+
+    <!-- Mobile Header -->
+    <header class="md:hidden bg-shinobi-800/90 backdrop-blur-md border-b border-shinobi-700 px-4 py-3 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-red-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-red-500/20">
+                <i class="fa-solid fa-ninja"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm text-white tracking-wider">SHINOBI ONLINE</h1>
+                <p class="text-xs text-slate-400">StickManFight Docs</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" class="text-slate-300 hover:text-white focus:outline-none p-2 rounded-lg bg-shinobi-700 border border-shinobi-600">
+            <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed md:sticky top-0 h-screen w-72 bg-shinobi-800/95 backdrop-blur-xl border-r border-shinobi-700 flex flex-col z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+        <!-- Logo Header -->
+        <div class="p-6 border-b border-shinobi-700/80 flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 via-purple-600 to-blue-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-red-500/30 ring-2 ring-red-500/40">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+            </div>
+            <div>
+                <h2 class="font-extrabold text-base tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-purple-300 to-blue-400">SHINOBI ONLINE</h2>
+                <span class="text-xs font-semibold text-red-400 uppercase tracking-widest px-2 py-0.5 rounded bg-red-950/60 border border-red-900/50">Wiki & Docs</span>
+            </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 overflow-y-auto px-4 py-6 space-y-2">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2 flex items-center justify-between">
+                <span>Tópicos</span>
+                <span class="text-[10px] font-mono text-blue-400">v1.2</span>
+            </div>
+
+            <a href="#visao-geral" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-red-500/15 text-red-400 border border-red-500/30 shadow-lg shadow-red-500/10" data-target="visao-geral">
+                <i class="fa-solid fa-network-wired w-5 text-center"></i>
+                <span>Visão Geral & Arquitetura</span>
+            </a>
+
+            <a href="#combate-formulas" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-shinobi-700 hover:text-white" data-target="combate-formulas">
+                <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+                <span>Sistema de Combate & Fórmulas</span>
+            </a>
+
+            <a href="#elementos-jutsus" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-shinobi-700 hover:text-white" data-target="elementos-jutsus">
+                <i class="fa-solid fa-fire-flame-curved w-5 text-center"></i>
+                <span>Elementos & Jutsus (Wiki)</span>
+            </a>
+
+            <a href="#mobs-chefes" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-shinobi-700 hover:text-white" data-target="mobs-chefes">
+                <i class="fa-solid fa-skull-crossbones w-5 text-center"></i>
+                <span>Mobs, Chefes & Campanha</span>
+            </a>
+
+            <a href="#itens-equipamentos" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-shinobi-700 hover:text-white" data-target="itens-equipamentos">
+                <i class="fa-solid fa-shield-halved w-5 text-center"></i>
+                <span>Itens, Equipamentos & Afixos</span>
+            </a>
+        </nav>
+
+        <!-- Sidebar Footer Status -->
+        <div class="p-4 border-t border-shinobi-700/80 bg-shinobi-900/60 backdrop-blur-sm">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                <span>Motor Gráfico:</span>
+                <span class="text-blue-400 font-mono">Canvas 2D</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Sessão:</span>
+                <span class="text-emerald-400 font-mono">Ativa (60 FPS)</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-30 hidden md:hidden"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto min-h-screen p-4 md:p-10 lg:p-12 space-y-12">
+
+        <!-- GLOBAL SEARCH BAR & QUICK ACTION CONTROLS -->
+        <div class="sticky top-16 md:top-0 z-30 bg-shinobi-900/90 backdrop-blur-xl py-3 border-b border-shinobi-700/60 flex flex-col md:flex-row gap-4 items-center justify-between">
+            <!-- Search Input -->
+            <div class="relative w-full md:w-96">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" id="global-search" placeholder="Buscar termo, jutsu, item ou monstro..." class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-shinobi-800 border border-shinobi-700 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/30 transition-all shadow-inner">
+                <button id="clear-search" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white hidden">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+                <button id="expand-all-btn" class="px-3.5 py-2 rounded-xl bg-shinobi-800 hover:bg-shinobi-700 text-slate-300 hover:text-white text-xs font-semibold border border-shinobi-700 transition-all flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-angles-down text-blue-400"></i>
+                    <span>Expandir Tudo</span>
+                </button>
+                <button id="collapse-all-btn" class="px-3.5 py-2 rounded-xl bg-shinobi-800 hover:bg-shinobi-700 text-slate-300 hover:text-white text-xs font-semibold border border-shinobi-700 transition-all flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-angles-up text-red-400"></i>
+                    <span>Recolher Seções</span>
+                </button>
+                <button id="theme-toggle-btn" class="px-3.5 py-2 rounded-xl bg-shinobi-800 hover:bg-shinobi-700 text-slate-300 hover:text-white text-xs font-semibold border border-shinobi-700 transition-all flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-bolt text-yellow-400" id="theme-icon"></i>
+                    <span id="theme-text">Neon Chakra</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- HERO SECTION -->
+        <div class="relative overflow-hidden rounded-2xl glass-card p-8 md:p-12 shadow-2xl neon-border-red">
+            <div class="absolute -right-10 -bottom-10 opacity-15 text-9xl pointer-events-none text-red-500">
+                <i class="fa-solid fa-ninja"></i>
+            </div>
+            <div class="relative z-10 max-w-3xl space-y-4">
+                <div class="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 text-xs font-semibold shadow-inner">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Documentação Técnica & Wiki Interativa Oficial</span>
+                </div>
+                <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white glow-red">
+                    Shinobi Online <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-purple-400 to-blue-500">(StickManFight)</span>
+                </h1>
+                <p class="text-slate-300 text-base md:text-lg leading-relaxed">
+                    Manual definitivo da arquitetura, mecânicas de combate, árvore de jutsus elementais, progressão de campanha, catálogo de chefes e sistema procedural de itens do jogo arcade RPG 2D.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="#visao-geral" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white font-semibold text-sm transition-all shadow-lg shadow-red-600/40 flex items-center space-x-2">
+                        <span>Explorar Arquitetura</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="#combate-formulas" class="px-5 py-2.5 rounded-xl bg-shinobi-700 hover:bg-shinobi-600 text-slate-200 font-semibold text-sm transition-all border border-shinobi-600 flex items-center space-x-2 shadow-lg">
+                        <span>Ver Fórmulas de Combate</span>
+                        <i class="fa-solid fa-calculator"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOPIC 1: VISÃO GERAL & ARQUITETURA -->
+        <section id="visao-geral" class="space-y-8 scroll-mt-24 search-section">
+            <div class="border-b border-shinobi-700 pb-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center border border-blue-500/30 shadow-inner">
+                        <i class="fa-solid fa-network-wired text-lg"></i>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Visão Geral & Arquitetura</h2>
+                </div>
+                <span class="text-xs font-mono text-slate-400 bg-shinobi-800 px-3 py-1 rounded-lg border border-shinobi-700">Seção 01</span>
+            </div>
+
+            <div class="prose prose-invert max-w-none text-slate-300 space-y-4">
+                <p class="leading-relaxed searchable-text">
+                    O <strong class="text-white">StickManFight</strong> (comercialmente estruturado como <strong class="text-white">Shinobi Online</strong>) é um jogo web imersivo de ação, RPG e combate ninja em estilo arcade 2D, combinando mecânicas de beat 'em up, progressão de perfil de jogador, sistemas de itens procedurais com afixos, árvore de elementos e ciclos de combate dinâmicos em tempo real.
+                </p>
+            </div>
+
+            <!-- Architecture Diagram / Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card rounded-2xl p-6 space-y-4 search-card">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center border border-red-500/30">
+                            <i class="fa-solid fa-server text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Camada do Servidor (Node.js)</h3>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed searchable-text">Servidor em Node.js puro sem dependências pesadas, gerenciando persistência atômica, sessões seguras e simulação de arena a 60 FPS.</p>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li class="flex items-center space-x-2 searchable-text"><i class="fa-solid fa-check text-red-400"></i> <span><code class="text-white font-mono">server.js</code>: Ponto de entrada HTTP e roteador estático</span></li>
+                        <li class="flex items-center space-x-2 searchable-text"><i class="fa-solid fa-check text-red-400"></i> <span><code class="text-white font-mono">server/api.js</code>: Sessões httpOnly e endpoints REST</span></li>
+                        <li class="flex items-center space-x-2 searchable-text"><i class="fa-solid fa-check text-red-400"></i> <span><code class="text-white font-mono">server/profile.js</code>: Gestão de XP, inventário e stats</span></li>
+                        <li class="flex items-center space-x-2 searchable-text"><i class="fa-solid fa-check text-red-400"></i> <span><code class="text-white font-mono">server/combat.js</code>: Motor autoritativo de ondas e IA</span></li>
+                    </ul>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 space-y-4 search-card">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
+                            <i class="fa-solid fa-desktop text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Camada do Cliente (Vanilla JS)</h3>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed searchable-text">Interface de usuário modular e motor gráfico baseado em HTML5 Canvas 2D com áudio sintetizado via Web Audio API.</p>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li class="flex items-center space-x-2 searchable-text"><i class="fa-solid fa-check text-blue-400"></i> <span><code class="text-white font-mono">public/js/arena/game.js</code>: Loop principal a 60 FPS e inputs</span></li>
+                        <li class="flex items-center space-x-2 searchable-text"><i class="fa-solid fa-check text-blue-400"></i> <span><code class="text-white font-mono">public/js/catalogos/rpg-config.js</code>: Mapas e balanceamento central</span></li>
+                        <li class="flex items-center space-x-2 searchable-text"><i class="fa-solid fa-check text-blue-400"></i> <span><code class="text-white font-mono">public/js/catalogos/item-database.js</code>: Raridades, slots e afixos</span></li>
+                        <li class="flex items-center space-x-2 searchable-text"><i class="fa-solid fa-check text-blue-400"></i> <span><code class="text-white font-mono">public/js/arena/game-audio.js</code>: Sintetizador Web Audio API</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Execution Flow Table / Steps -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+                <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-rotate text-red-400"></i>
+                    <span>Fluxo de Execução Cliente-Servidor</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-shinobi-900/80 p-4 rounded-xl border border-shinobi-700/80 space-y-2">
+                        <span class="text-xs font-bold text-red-400 uppercase">Passo 1</span>
+                        <h4 class="font-semibold text-sm text-white searchable-text">Autenticação</h4>
+                        <p class="text-xs text-slate-400 searchable-text">Cliente recebe cookie seguro httpOnly (`shinobi_profile`) no primeiro carregamento.</p>
+                    </div>
+                    <div class="bg-shinobi-900/80 p-4 rounded-xl border border-shinobi-700/80 space-y-2">
+                        <span class="text-xs font-bold text-red-400 uppercase">Passo 2</span>
+                        <h4 class="font-semibold text-sm text-white searchable-text">Hub & Perfil</h4>
+                        <p class="text-xs text-slate-400 searchable-text">Distribuição de pontos, gerenciamento de inventário e escolha de mapa na UI.</p>
+                    </div>
+                    <div class="bg-shinobi-900/80 p-4 rounded-xl border border-shinobi-700/80 space-y-2">
+                        <span class="text-xs font-bold text-red-400 uppercase">Passo 3</span>
+                        <h4 class="font-semibold text-sm text-white searchable-text">Início da Partida</h4>
+                        <p class="text-xs text-slate-400 searchable-text">Requisição POST para `/api/run/start` instancia o motor isolado na sessão.</p>
+                    </div>
+                    <div class="bg-shinobi-900/80 p-4 rounded-xl border border-shinobi-700/80 space-y-2">
+                        <span class="text-xs font-bold text-red-400 uppercase">Passo 4</span>
+                        <h4 class="font-semibold text-sm text-white searchable-text">Loop & Recompensas</h4>
+                        <p class="text-xs text-slate-400 searchable-text">Simulação a 60 ticks/s com envio de inputs e concessão de XP e loot ao vencer.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOPIC 2: SISTEMA DE COMBATE & FÓRMULAS -->
+        <section id="combate-formulas" class="space-y-8 scroll-mt-24 search-section">
+            <div class="border-b border-shinobi-700 pb-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center border border-red-500/30 shadow-inner">
+                        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Sistema de Combate & Fórmulas</h2>
+                </div>
+                <span class="text-xs font-mono text-slate-400 bg-shinobi-800 px-3 py-1 rounded-lg border border-shinobi-700">Seção 02</span>
+            </div>
+
+            <p class="text-slate-300 leading-relaxed searchable-text">
+                O sistema de combate do <strong class="text-white">Shinobi Online</strong> opera em tempo real a 60 quadros por segundo, combinando ações físicas de combo básico, pulos, esquivas, uso de poções e lançamento de jutsus elementais baseados em consumo e regeneração de Chakra.
+            </p>
+
+            <!-- Formula Blocks with Copy Button -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-square-root-variable text-blue-400"></i>
+                    <span>Estatísticas e Atributos de Combate (`combatStats`)</span>
+                </h3>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="formula-box p-4 rounded-xl text-xs md:text-sm text-slate-200 overflow-x-auto shadow-inner">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-red-400 font-bold">// HP Máximo</span>
+                            <button class="copy-formula-btn px-2 py-1 rounded bg-shinobi-700 hover:bg-shinobi-600 text-slate-300 hover:text-white text-[10px] transition-all flex items-center space-x-1">
+                                <i class="fa-regular fa-copy"></i><span>Copiar</span>
+                            </button>
+                        </div>
+                        <code class="searchable-text">Max HP = 100 + (Vitality × 12) + ((Level - 1) × 8) + Gear HP</code>
+                        <div class="copied-tooltip">Copiado!</div>
+                    </div>
+                    <div class="formula-box p-4 rounded-xl text-xs md:text-sm text-slate-200 overflow-x-auto shadow-inner">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-red-400 font-bold">// Dano de Ataque Total</span>
+                            <button class="copy-formula-btn px-2 py-1 rounded bg-shinobi-700 hover:bg-shinobi-600 text-slate-300 hover:text-white text-[10px] transition-all flex items-center space-x-1">
+                                <i class="fa-regular fa-copy"></i><span>Copiar</span>
+                            </button>
+                        </div>
+                        <code class="searchable-text">Attack = 15 + (Strength × 1.5) + (Level - 1) + Gear Attack</code>
+                        <div class="copied-tooltip">Copiado!</div>
+                    </div>
+                    <div class="formula-box p-4 rounded-xl text-xs md:text-sm text-slate-200 overflow-x-auto shadow-inner">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-red-400 font-bold">// Defesa Total</span>
+                            <button class="copy-formula-btn px-2 py-1 rounded bg-shinobi-700 hover:bg-shinobi-600 text-slate-300 hover:text-white text-[10px] transition-all flex items-center space-x-1">
+                                <i class="fa-regular fa-copy"></i><span>Copiar</span>
+                            </button>
+                        </div>
+                        <code class="searchable-text">Defense = 5 + (DefenseStat × 1.1) + ((Level - 1) × 0.25) + Gear Defense</code>
+                        <div class="copied-tooltip">Copiado!</div>
+                    </div>
+                    <div class="formula-box p-4 rounded-xl text-xs md:text-sm text-slate-200 overflow-x-auto shadow-inner">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-red-400 font-bold">// Taxa de Crítico e Esquiva</span>
+                            <button class="copy-formula-btn px-2 py-1 rounded bg-shinobi-700 hover:bg-shinobi-600 text-slate-300 hover:text-white text-[10px] transition-all flex items-center space-x-1">
+                                <i class="fa-regular fa-copy"></i><span>Copiar</span>
+                            </button>
+                        </div>
+                        <code class="searchable-text">Critical = min(0.50, 0.05 + (CriticalStat × 0.01) + Gear Critical)</code><br>
+                        <code class="searchable-text">Dodge = min(0.35, 0.03 + (DodgeStat × 0.01) + Gear Dodge)</code>
+                        <div class="copied-tooltip">Copiado!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Damage & Chakra Rules -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card rounded-2xl p-6 space-y-4 search-card">
+                    <h4 class="font-bold text-white text-base flex items-center space-x-2">
+                        <i class="fa-solid fa-bolt text-yellow-400"></i>
+                        <span>Fórmula de Dano e Crítico</span>
+                    </h4>
+                    <div class="bg-shinobi-900 p-3 rounded-lg font-mono text-xs text-red-300 border border-shinobi-700 searchable-text">
+                        Dano Bruto = Base Damage × (Attack / 15) × (1 + Rank × 0.12)<br><br>
+                        Dano Final = Crítico ? (Dano Bruto × Crit Damage) : Dano Bruto
+                    </div>
+                    <p class="text-xs text-slate-300 searchable-text">
+                        Cada golpe básico de taijutsu regenera +6 de Chakra (limite de 18 por sequência). O tempo de recuperação do combo é inversamente proporcional à velocidade de ataque.
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 space-y-4 search-card">
+                    <h4 class="font-bold text-white text-base flex items-center space-x-2">
+                        <i class="fa-solid fa-droplet text-blue-400"></i>
+                        <span>Gestão de Chakra e XP</span>
+                    </h4>
+                    <ul class="space-y-2 text-xs text-slate-300">
+                        <li class="searchable-text"><strong class="text-white">Capacidade Máxima:</strong> 100 pontos padrão.</li>
+                        <li class="searchable-text"><strong class="text-white">Regeneração Passiva:</strong> +3 pts/s em movimento.</li>
+                        <li class="searchable-text"><strong class="text-white">Regeneração Agachada:</strong> +15 pts/s ao agachar.</li>
+                        <li class="searchable-text"><strong class="text-white">Custos de Jutsus:</strong> Cada técnica tem um custo próprio. O nível 3 da técnica reduz o custo.</li>
+                        <li class="searchable-text">O próximo nível exige <code class="text-blue-300 font-mono">300 + 125n + 5n²</code> XP, com n igual ao nível atual menos 1. Cada subida concede 5 pontos de habilidade. <a class="text-blue-300 underline" href="08-experiencia-por-nivel.md">Tabela de experiência por nível</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Difficulty Scaling Table -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+                <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-chart-line text-green-400"></i>
+                    <span>Escalonamento de Dificuldade da Campanha</span>
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-shinobi-700/50 text-slate-200 uppercase text-xs font-semibold">
+                            <tr>
+                                <th class="px-4 py-3 rounded-l-lg">Dificuldade</th>
+                                <th class="px-4 py-3">Multiplicador de HP</th>
+                                <th class="px-4 py-3 rounded-r-lg">Multiplicador de Dano</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-shinobi-700/50 font-mono text-xs">
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-semibold text-green-400">Fácil</td>
+                                <td class="px-4 py-3">1.0×</td>
+                                <td class="px-4 py-3">1.0×</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-semibold text-blue-400">Médio</td>
+                                <td class="px-4 py-3">1.45×</td>
+                                <td class="px-4 py-3">1.25×</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-semibold text-yellow-400">Difícil</td>
+                                <td class="px-4 py-3">2.05×</td>
+                                <td class="px-4 py-3">1.6×</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-semibold text-red-400">Hardcore (Hordas Duplas)</td>
+                                <td class="px-4 py-3">2.9×</td>
+                                <td class="px-4 py-3">2.05×</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOPIC 3: ELEMENTOS & JUTSUS (WIKI) -->
+        <section id="elementos-jutsus" class="space-y-8 scroll-mt-24 search-section">
+            <div class="border-b border-shinobi-700 pb-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-yellow-500/15 text-yellow-400 flex items-center justify-center border border-yellow-500/30 shadow-inner">
+                        <i class="fa-solid fa-fire-flame-curved text-lg"></i>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Elementos & Jutsus (Wiki)</h2>
+                </div>
+                <span class="text-xs font-mono text-slate-400 bg-shinobi-800 px-3 py-1 rounded-lg border border-shinobi-700">Seção 03</span>
+            </div>
+
+            <p class="text-slate-300 leading-relaxed searchable-text">
+                O universo shinobi de <strong class="text-white">Shinobi Online</strong> baseia-se em cinco elementos fundamentais dispostos em um circuito circular de afinidade e maestria (<strong class="text-white">Fogo ➔ Vento ➔ Raio ➔ Terra ➔ Água ➔ Fogo</strong>). Cada elemento possui oito técnicas divididas entre básico, intermediário, avançado e ultimate. Consulte o <a class="underline" href="07-grimorio-danos-e-comportamentos.md">grimório de combate</a> para ver a evolução nos cinco níveis.
+            </p>
+
+            <!-- Elements Tabs Header -->
+            <div class="flex flex-wrap gap-2 border-b border-shinobi-700 pb-4" id="element-tabs">
+                <button class="element-tab px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-blue-500 text-white shadow-lg shadow-blue-500/30 flex items-center space-x-2" data-element="agua">
+                    <i class="fa-solid fa-droplet text-sm"></i> <span>Suiton (Água)</span>
+                </button>
+                <button class="element-tab px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-shinobi-800 text-slate-300 hover:bg-shinobi-700 hover:text-white border border-shinobi-700 flex items-center space-x-2" data-element="fogo">
+                    <i class="fa-solid fa-fire text-sm text-red-400"></i> <span>Katon (Fogo)</span>
+                </button>
+                <button class="element-tab px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-shinobi-800 text-slate-300 hover:bg-shinobi-700 hover:text-white border border-shinobi-700 flex items-center space-x-2" data-element="vento">
+                    <i class="fa-solid fa-wind text-sm text-emerald-400"></i> <span>Fūton (Vento)</span>
+                </button>
+                <button class="element-tab px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-shinobi-800 text-slate-300 hover:bg-shinobi-700 hover:text-white border border-shinobi-700 flex items-center space-x-2" data-element="raio">
+                    <i class="fa-solid fa-bolt text-sm text-purple-400"></i> <span>Raiton (Raio)</span>
+                </button>
+                <button class="element-tab px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-shinobi-800 text-slate-300 hover:bg-shinobi-700 hover:text-white border border-shinobi-700 flex items-center space-x-2" data-element="terra">
+                    <i class="fa-solid fa-mountain text-sm text-amber-400"></i> <span>Doton (Terra)</span>
+                </button>
+            </div>
+
+            <!-- Element Content Panels -->
+            <div id="element-panels" class="space-y-6">
+                <!-- AGUA -->
+                <div class="element-panel space-y-4 fade-in" data-panel="agua">
+                    <div class="flex items-center space-x-4 bg-blue-950/40 border border-blue-900/60 p-5 rounded-2xl shadow-xl backdrop-blur-md">
+                        <div class="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl font-bold border border-blue-500/30">💧</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Suiton (Estilo Água)</h3>
+                            <p class="text-xs text-slate-300">Estilo focado em controle de área, ondas de impacto e aprisionamento de alvos em linha reta.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Onda d’Água</h4><small>Básico · Ninja nível 1 · 9 chakra · 5 s · 23 por impacto</small><p class="searchable-text">Uma onda atravessa a frente e empurra o grupo.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Esferas Aquáticas</h4><small>Básico · Ninja nível 3 · 12 chakra · 5 s · 10 por impacto</small><p class="searchable-text">Três esferas perseguem alvos próximos.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Jato Cortante</h4><small>Intermediário · Ninja nível 6 · 17 chakra · 7 s · 45 por impacto</small><p class="searchable-text">Jato veloz de alvo único. Causa 25% extra contra chefes.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Redemoinho Aquático</h4><small>Intermediário · Ninja nível 9 · 18 chakra · 8 s · 8 por impacto</small><p class="searchable-text">Uma corrente fixa atrai e desacelera inimigos.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Prisão d’Água</h4><small>Avançado · Ninja nível 13 · 24 chakra · 10 s · 26 por impacto</small><p class="searchable-text">Aprisiona os inimigos dentro de bolhas.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Gêiser Aquático</h4><small>Avançado · Ninja nível 17 · 27 chakra · 11 s · 22 por impacto</small><p class="searchable-text">Erupções sob os alvos lançam criaturas comuns ao ar.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Dragão das Marés</h4><small>Ultimate · Ninja nível 22 · 37 chakra · 16 s · 37 por impacto</small><p class="searchable-text">Dragões consecutivos atravessam o grupo e aplicam lentidão.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Tsunami</h4><small>Ultimate · Ninja nível 28 · 43 chakra · 20 s · 18 por impacto</small><p class="searchable-text">Uma grande onda arrasta inimigos ao longo da arena.</p></article>
+                    </div>
+                </div>
+
+                <!-- FOGO -->
+                <div class="element-panel space-y-4 hidden fade-in" data-panel="fogo">
+                    <div class="flex items-center space-x-4 bg-red-950/40 border border-red-900/60 p-5 rounded-2xl shadow-xl backdrop-blur-md">
+                        <div class="w-12 h-12 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-2xl font-bold border border-red-500/30">🔥</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Katon (Estilo Fogo)</h3>
+                            <p class="text-xs text-slate-300">Estilo focado em dano explosivo em área e rajadas de chamas abrasadoras.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Bola de Fogo</h4><small>Básico · Ninja nível 1 · 10 chakra · 5 s · 28 por impacto</small><p class="searchable-text">Explode no primeiro alvo e incendeia o grupo.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Sopro Flamejante</h4><small>Básico · Ninja nível 3 · 12 chakra · 4 s · 8 por impacto</small><p class="searchable-text">Canaliza um cone de fogo em cinco impactos.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Rajada Incandescente</h4><small>Intermediário · Ninja nível 6 · 16 chakra · 7 s · 16 por impacto</small><p class="searchable-text">Três brasas explodem separadamente.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Mina Flamejante</h4><small>Intermediário · Ninja nível 9 · 14 chakra · 8 s · 48 por impacto</small><p class="searchable-text">Arma uma mina no chão. Explode por proximidade.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Círculo de Chamas</h4><small>Avançado · Ninja nível 13 · 22 chakra · 10 s · 16 por impacto</small><p class="searchable-text">Um anel acompanha o ninja e queima os inimigos próximos.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Chuva de Meteoros</h4><small>Avançado · Ninja nível 17 · 28 chakra · 12 s · 22 por impacto</small><p class="searchable-text">Meteoros caem em pontos diferentes da região marcada.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Dragão de Brasas</h4><small>Ultimate · Ninja nível 22 · 36 chakra · 16 s · 66 por impacto</small><p class="searchable-text">Um dragão perfura a linha inimiga e deixa queimadura.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Inferno Devastador</h4><small>Ultimate · Ninja nível 28 · 44 chakra · 21 s · 19 por impacto</small><p class="searchable-text">Explosões sucessivas mantêm uma região em chamas.</p></article>
+                    </div>
+                </div>
+
+                <!-- VENTO -->
+                <div class="element-panel space-y-4 hidden fade-in" data-panel="vento">
+                    <div class="flex items-center space-x-4 bg-emerald-950/40 border border-emerald-900/60 p-5 rounded-2xl shadow-xl backdrop-blur-md">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl font-bold border border-emerald-500/30">🌪</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Fūton (Estilo Vento)</h3>
+                            <p class="text-xs text-slate-300">Estilo focado em velocidade extrema, cortes perfurantes múltiplos e afastamento de hordas.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Lâmina de Vento</h4><small>Básico · Ninja nível 1 · 8 chakra · 3 s · 22 por impacto</small><p class="searchable-text">Corte rápido e estreito que atravessa alvos alinhados.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Corte Giratório</h4><small>Básico · Ninja nível 3 · 11 chakra · 5 s · 16 por impacto</small><p class="searchable-text">Uma lâmina retorna ao ninja e acerta uma vez por trajeto.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Palma Vendaval</h4><small>Intermediário · Ninja nível 6 · 14 chakra · 6 s · 30 por impacto</small><p class="searchable-text">Repulsão concentrada à frente do ninja.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Vórtice de Vento</h4><small>Intermediário · Ninja nível 9 · 18 chakra · 8 s · 6 por impacto</small><p class="searchable-text">Agrupa inimigos em um ponto fixo com cinco puxões.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Cortes Gêmeos</h4><small>Avançado · Ninja nível 13 · 23 chakra · 9 s · 24 por impacto</small><p class="searchable-text">Dois cortes perfurantes consecutivos.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Tornado Errante</h4><small>Avançado · Ninja nível 17 · 26 chakra · 11 s · 13 por impacto</small><p class="searchable-text">Tornado móvel que agrupa e golpeia inimigos no caminho.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Olho do Ciclone</h4><small>Ultimate · Ninja nível 22 · 35 chakra · 15 s · 19 por impacto</small><p class="searchable-text">Um ciclone amplo puxa o grupo para seu centro.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Tempestade de Lâminas</h4><small>Ultimate · Ninja nível 28 · 41 chakra · 19 s · 18 por impacto</small><p class="searchable-text">Uma tempestade fixa atinge repetidamente uma grande região.</p></article>
+                    </div>
+                </div>
+
+                <!-- RAIO -->
+                <div class="element-panel space-y-4 hidden fade-in" data-panel="raio">
+                    <div class="flex items-center space-x-4 bg-purple-950/40 border border-purple-900/60 p-5 rounded-2xl shadow-xl backdrop-blur-md">
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl font-bold border border-purple-500/30">⚡</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Raiton (Estilo Raio)</h3>
+                            <p class="text-xs text-slate-300">Estilo focado em disparos de altíssima velocidade e atordoamento prolongado de alvos.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Centelha Rápida</h4><small>Básico · Ninja nível 1 · 9 chakra · 4 s · 23 por impacto</small><p class="searchable-text">A descarga salta duas vezes, perdendo dano a cada salto.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Investida Relâmpago</h4><small>Básico · Ninja nível 3 · 12 chakra · 5 s · 27 por impacto</small><p class="searchable-text">O ninja atravessa os alvos em uma investida.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Lança Elétrica</h4><small>Intermediário · Ninja nível 6 · 16 chakra · 6 s · 40 por impacto</small><p class="searchable-text">Uma lança extremamente rápida perfura inimigos em linha.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Raio Celestial</h4><small>Intermediário · Ninja nível 9 · 18 chakra · 8 s · 45 por impacto</small><p class="searchable-text">Raio vertical concentrado com descarga nos vizinhos.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Campo Estático</h4><small>Avançado · Ninja nível 13 · 24 chakra · 10 s · 13 por impacto</small><p class="searchable-text">Descargas ao redor do ninja paralisam temporariamente.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Corrente Elétrica</h4><small>Avançado · Ninja nível 17 · 27 chakra · 11 s · 33 por impacto</small><p class="searchable-text">A corrente percorre alvos distintos até seis vezes após o primeiro.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Tempestade Violeta</h4><small>Ultimate · Ninja nível 22 · 35 chakra · 16 s · 27 por impacto</small><p class="searchable-text">Três grandes descargas perfurantes em sequência.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Julgamento Celestial</h4><small>Ultimate · Ninja nível 28 · 45 chakra · 21 s · 24 por impacto</small><p class="searchable-text">Marca inimigos diferentes e termina com uma descarga ampla.</p></article>
+                    </div>
+                </div>
+
+                <!-- TERRA -->
+                <div class="element-panel space-y-4 hidden fade-in" data-panel="terra">
+                    <div class="flex items-center space-x-4 bg-amber-950/40 border border-amber-900/60 p-5 rounded-2xl shadow-xl backdrop-blur-md">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl font-bold border border-amber-500/30">⛰</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Doton (Estilo Terra)</h3>
+                            <p class="text-xs text-slate-300">Estilo focado em robustez física, estacas tectônicas, rochas pesadas e tremores sísmicos.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Espinho de Pedra</h4><small>Básico · Ninja nível 1 · 10 chakra · 5 s · 28 por impacto</small><p class="searchable-text">Espinhos emergem sob inimigos na faixa à frente.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Punho Rochoso</h4><small>Básico · Ninja nível 3 · 11 chakra · 5 s · 36 por impacto</small><p class="searchable-text">Golpe curto de pedra com alto impacto e repulsão.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Rocha Rolante</h4><small>Intermediário · Ninja nível 6 · 17 chakra · 8 s · 39 por impacto</small><p class="searchable-text">Uma rocha pesada atravessa e empurra os inimigos.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Muralha de Pedra</h4><small>Intermediário · Ninja nível 9 · 20 chakra · 8 s · 24 por impacto</small><p class="searchable-text">Bloqueia projéteis e criaturas comuns. Desmorona em área.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Tremor do Solo</h4><small>Avançado · Ninja nível 13 · 25 chakra · 11 s · 42 por impacto</small><p class="searchable-text">Abala o solo ao redor do ninja e desequilibra inimigos.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Golem de Pedra</h4><small>Avançado · Ninja nível 17 · 30 chakra · 12 s · 18 por impacto</small><p class="searchable-text">Caminha até o alvo, golpeia e intercepta projéteis.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Ascensão da Montanha</h4><small>Ultimate · Ninja nível 22 · 38 chakra · 17 s · 74 por impacto</small><p class="searchable-text">Erupção frontal que protege o ninja contra dano recebido.</p></article>
+                        <article class="glass-card p-5 rounded-xl space-y-2 search-card"><h4 class="text-white searchable-text">Colapso Continental</h4><small>Ultimate · Ninja nível 28 · 44 chakra · 22 s · 32 por impacto</small><p class="searchable-text">Fissuras avançam pelo chão em erupções sucessivas.</p></article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOPIC 4: MOBS, CHEFES & CAMPANHA (WIKI) -->
+        <section id="mobs-chefes" class="space-y-8 scroll-mt-24 search-section">
+            <div class="border-b border-shinobi-700 pb-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center border border-red-500/30 shadow-inner">
+                        <i class="fa-solid fa-skull-crossbones text-lg"></i>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Mobs, Chefes & Campanha (Wiki)</h2>
+                </div>
+                <span class="text-xs font-mono text-slate-400 bg-shinobi-800 px-3 py-1 rounded-lg border border-shinobi-700">Seção 04</span>
+            </div>
+
+            <p class="text-slate-300 leading-relaxed searchable-text">
+                A campanha do <strong class="text-white">Shinobi Online</strong> divide-se em <strong class="text-white">8 áreas distintas</strong>, cada qual contendo andares de hordas de lacaios (*mobs*) e encerradas por chefes formidáveis.
+            </p>
+
+            <!-- Campaign Areas Table -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+                <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-map-location-dot text-red-400"></i>
+                    <span>As 8 Áreas da Campanha</span>
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-shinobi-700/50 text-slate-200 uppercase text-xs font-semibold">
+                            <tr>
+                                <th class="px-4 py-3 rounded-l-lg">#</th>
+                                <th class="px-4 py-3">ID da Área</th>
+                                <th class="px-4 py-3">Nome da Área</th>
+                                <th class="px-4 py-3">Temática / Descrição</th>
+                                <th class="px-4 py-3 rounded-r-lg text-center">Nível Rec.</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-shinobi-700/50 text-xs">
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-bold text-red-400">1</td>
+                                <td class="px-4 py-3 font-mono text-slate-400">forest</td>
+                                <td class="px-4 py-3 font-semibold text-white">Floresta Esquecida</td>
+                                <td class="px-4 py-3 text-slate-400">Patrulhas da Folha entre raízes antigas</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-400">Nível 1</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-bold text-red-400">2</td>
+                                <td class="px-4 py-3 font-mono text-slate-400">mountain</td>
+                                <td class="px-4 py-3 font-semibold text-white">Esconderijo da Montanha</td>
+                                <td class="px-4 py-3 text-slate-400">Patrulhas entre as fortalezas de pedra</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-400">Nível 4</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-bold text-red-400">3</td>
+                                <td class="px-4 py-3 font-mono text-slate-400">bridge</td>
+                                <td class="px-4 py-3 font-semibold text-white">Deserto</td>
+                                <td class="px-4 py-3 text-slate-400">Dunas, criaturas da areia e ruínas soterradas</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-400">Nível 6</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-bold text-red-400">4</td>
+                                <td class="px-4 py-3 font-mono text-slate-400">akatsuki</td>
+                                <td class="px-4 py-3 font-semibold text-white">Esconderijo Akatsuki</td>
+                                <td class="px-4 py-3 text-slate-400">Exilados e arautos protegem o profeta</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-400">Nível 9</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-bold text-red-400">5</td>
+                                <td class="px-4 py-3 font-mono text-slate-400">sound</td>
+                                <td class="px-4 py-3 font-semibold text-white">Aldeia do Som</td>
+                                <td class="px-4 py-3 text-slate-400">Guardas treinados em ataques de ressonância</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-400">Nível 12</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-bold text-red-400">6</td>
+                                <td class="px-4 py-3 font-mono text-slate-400">mist</td>
+                                <td class="px-4 py-3 font-semibold text-white">Aldeia da Névoa</td>
+                                <td class="px-4 py-3 text-slate-400">Domínio dos espadachins letais</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-400">Nível 15</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-bold text-red-400">7</td>
+                                <td class="px-4 py-3 font-mono text-slate-400">orochimaru</td>
+                                <td class="px-4 py-3 font-semibold text-white">Esconderijo de Orochimaru</td>
+                                <td class="px-4 py-3 text-slate-400">Guerreiros com a Marca da Maldição</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-400">Nível 18</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 font-bold text-red-400">8</td>
+                                <td class="px-4 py-3 font-mono text-slate-400">tree</td>
+                                <td class="px-4 py-3 font-semibold text-white">Árvore da Vida da Kaguya</td>
+                                <td class="px-4 py-3 text-slate-400">Criaturas das raízes guardam a regente lunar</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-400">Nível 22</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Expandable Cards for Bosses & Mobs -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-list-check text-blue-400"></i>
+                    <span>Catálogo Expansível de Inimigos & Chefes</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Mobs Expandable Box -->
+                    <div class="glass-card rounded-2xl overflow-hidden search-card">
+                        <button class="expand-card-header w-full p-6 flex items-center justify-between text-left focus:outline-none bg-shinobi-800/60 hover:bg-shinobi-700/60 transition-all">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-user-ninja"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white text-base">Inimigos Comuns (Mobs)</h4>
+                                    <p class="text-xs text-slate-400">Clique para expandir o catálogo de lacaios</p>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300 expand-icon"></i>
+                        </button>
+                        <div class="expand-card-body px-6 pb-6 pt-2 space-y-3 border-t border-shinobi-700/60 hidden">
+                            <div class="text-xs text-slate-300 pt-2">Lacaios variados que compõem as hordas das salas de campanha:</div>
+                            <ul class="space-y-2.5 text-xs text-slate-400">
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Batedor da Folha:</strong> Ninja ágil de patrulha básica (Velocidade 107 px/s, Dano 8).</li>
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Tecelão da Areia:</strong> Atirador de projéteis à distância (Alcance 244px, Dano 8).</li>
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Lâmina da Névoa:</strong> Espadachim veloz com cortes letais (Dano 10).</li>
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Guardião da Pedra:</strong> Tanque pesado com ataques em área no solo (Dano 15).</li>
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Kaguya Minion:</strong> Entidade lunar com projéteis velozes (Dano 23).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Bosses Expandable Box -->
+                    <div class="glass-card rounded-2xl overflow-hidden search-card">
+                        <button class="expand-card-header w-full p-6 flex items-center justify-between text-left focus:outline-none bg-shinobi-800/60 hover:bg-shinobi-700/60 transition-all">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-yellow-500/20 text-yellow-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-crown"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white text-base">Chefes de Campanha Destacados</h4>
+                                    <p class="text-xs text-slate-400">Clique para expandir o catálogo de chefes</p>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300 expand-icon"></i>
+                        </button>
+                        <div class="expand-card-body px-6 pb-6 pt-2 space-y-3 border-t border-shinobi-700/60 hidden">
+                            <div class="text-xs text-slate-300 pt-2">Confrontos marcantes ao final de cada área:</div>
+                            <ul class="space-y-2.5 text-xs text-slate-400">
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Colosso da Floresta (Área 1):</strong> Guardião colossal das raízes ancestrais (HP 240+, Dano 19).</li>
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Titã de Ferro (Área 2):</strong> Mestre da fortaleza de pedra com martelo esmagador.</li>
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Profeta dos Seis Caminhos (Área 4):</strong> Arauto exilado com domínio proibido (HP 335+).</li>
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Senhor das Serpentes (Área 7):</strong> Orochimaru imerso no poder das cobras (Dano 24).</li>
+                                <li class="searchable-text bg-shinobi-900/60 p-2.5 rounded-xl border border-shinobi-700/60"><strong class="text-white">Imperatriz Lunar (Área 8):</strong> Kaguya, a progenitora do chakra e chefe final.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOPIC 5: ITENS, EQUIPAMENTOS & AFIXOS -->
+        <section id="itens-equipamentos" class="space-y-8 scroll-mt-24 search-section">
+            <div class="border-b border-shinobi-700 pb-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center border border-purple-500/30 shadow-inner">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Itens, Equipamentos & Afixos</h2>
+                </div>
+                <span class="text-xs font-mono text-slate-400 bg-shinobi-800 px-3 py-1 rounded-lg border border-shinobi-700">Seção 05</span>
+            </div>
+
+            <p class="text-slate-300 leading-relaxed searchable-text">
+                O sistema de itens de <strong class="text-white">Shinobi Online</strong> abrange dezenas de equipamentos divididos em categorias de armas, proteções, acessórios e suprimentos, enriquecidos por um sistema procedural de raridades e afixos.
+            </p>
+
+            <!-- Rarity & Type Filters for Items Section -->
+            <div class="glass-card rounded-2xl p-6 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-shinobi-700 pb-4">
+                    <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-filter text-purple-400"></i>
+                        <span>Filtro Dinâmico de Raridade & Slot</span>
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="filter-rarity" class="bg-shinobi-900 text-xs text-slate-200 border border-shinobi-700 rounded-xl px-3 py-2 focus:outline-none focus:border-purple-500">
+                            <option value="all">Todas as Raridades</option>
+                            <option value="common">Comum</option>
+                            <option value="uncommon">Incomum</option>
+                            <option value="rare">Raro</option>
+                            <option value="epic">Épico</option>
+                            <option value="legendary">Lendário</option>
+                        </select>
+                        <select id="filter-slot" class="bg-shinobi-900 text-xs text-slate-200 border border-shinobi-700 rounded-xl px-3 py-2 focus:outline-none focus:border-purple-500">
+                            <option value="all">Todos os Slots</option>
+                            <option value="weapon">Armas (weapon)</option>
+                            <option value="armor">Armaduras (armor)</option>
+                            <option value="helmet">Capacetes (helmet)</option>
+                            <option value="boots">Botas (boots)</option>
+                            <option value="accessory">Acessórios (accessory)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Items Grid Catalog -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="item-catalog-grid">
+                    <!-- Item 1 -->
+                    <div class="bg-shinobi-900/80 border border-shinobi-700/80 p-4 rounded-xl space-y-2 item-card" data-rarity="common" data-slot="weapon">
+                        <div class="flex justify-between items-center"><span class="font-bold text-white text-xs searchable-text">Kunai de Ferro</span><span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/50 text-[#aeb4b7] border border-[#aeb4b7]/30">Comum</span></div>
+                        <div class="text-[10px] text-slate-400 font-mono">Slot: weapon | Bônus: +4 Atk</div>
+                        <p class="text-xs text-slate-300 searchable-text">Arma básica de arremesso e combate corpo a corpo para iniciantes na vila.</p>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="bg-shinobi-900/80 border border-shinobi-700/80 p-4 rounded-xl space-y-2 item-card" data-rarity="uncommon" data-slot="weapon">
+                        <div class="flex justify-between items-center"><span class="font-bold text-white text-xs searchable-text">Ninjatō da Névoa</span><span class="text-[10px] px-2 py-0.5 rounded bg-green-950/50 text-[#6edb73] border border-[#6edb73]/30">Incomum</span></div>
+                        <div class="text-[10px] text-slate-400 font-mono">Slot: weapon | Bônus: +9 Atk</div>
+                        <p class="text-xs text-slate-300 searchable-text">Espada ninja equilibrada com fio cortante aprimorado para missões rank D.</p>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="bg-shinobi-900/80 border border-shinobi-700/80 p-4 rounded-xl space-y-2 item-card" data-rarity="rare" data-slot="armor">
+                        <div class="flex justify-between items-center"><span class="font-bold text-white text-xs searchable-text">Colete Chunin</span><span class="text-[10px] px-2 py-0.5 rounded bg-blue-950/50 text-[#68a9f8] border border-[#68a9f8]/30">Raro</span></div>
+                        <div class="text-[10px] text-slate-400 font-mono">Slot: armor | Bônus: +14 Def, +25 HP</div>
+                        <p class="text-xs text-slate-300 searchable-text">Colete tático oficial com bolsos reforçados e placas de absorção de impacto.</p>
+                    </div>
+                    <!-- Item 4 -->
+                    <div class="bg-shinobi-900/80 border border-shinobi-700/80 p-4 rounded-xl space-y-2 item-card" data-rarity="epic" data-slot="helmet">
+                        <div class="flex justify-between items-center"><span class="font-bold text-white text-xs searchable-text">Máscara ANBU de Elite</span><span class="text-[10px] px-2 py-0.5 rounded bg-purple-950/50 text-[#c88bfa] border border-[#c88bfa]/30">Épico</span></div>
+                        <div class="text-[10px] text-slate-400 font-mono">Slot: helmet | Bônus: +21 Def, +5% Crit</div>
+                        <p class="text-xs text-slate-300 searchable-text">Máscara mística de operações especiais que eleva a percepção de combate.</p>
+                    </div>
+                    <!-- Item 5 -->
+                    <div class="bg-shinobi-900/80 border border-shinobi-700/80 p-4 rounded-xl space-y-2 item-card" data-rarity="legendary" data-slot="weapon">
+                        <div class="flex justify-between items-center"><span class="font-bold text-white text-xs searchable-text">Samehada (Lendária)</span><span class="text-[10px] px-2 py-0.5 rounded bg-amber-950/50 text-[#ffc35d] border border-[#ffc35d]/30">Lendário</span></div>
+                        <div class="text-[10px] text-slate-400 font-mono">Slot: weapon | Bônus: +45 Atk, +15% Drain</div>
+                        <p class="text-xs text-slate-300 searchable-text">Espada senciente que drena o chakra dos inimigos a cada golpe desferido na arena.</p>
+                    </div>
+                    <!-- Item 6 -->
+                    <div class="bg-shinobi-900/80 border border-shinobi-700/80 p-4 rounded-xl space-y-2 item-card" data-rarity="legendary" data-slot="accessory">
+                        <div class="flex justify-between items-center"><span class="font-bold text-white text-xs searchable-text">Anel do Sábio dos Seis Caminhos</span><span class="text-[10px] px-2 py-0.5 rounded bg-amber-950/50 text-[#ffc35d] border border-[#ffc35d]/30">Lendário</span></div>
+                        <div class="text-[10px] text-slate-400 font-mono">Slot: accessory | Bônus: +25% Crit, +50 Max HP</div>
+                        <p class="text-xs text-slate-300 searchable-text">Relíquia ancestral imbuída com o poder primordial de criação do chakra.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rarities Table -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+                <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-gem text-purple-400"></i>
+                    <span>Níveis de Raridade (`rarity`)</span>
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-shinobi-700/50 text-slate-200 uppercase text-xs font-semibold">
+                            <tr>
+                                <th class="px-4 py-3 rounded-l-lg">ID da Raridade</th>
+                                <th class="px-4 py-3">Rótulo</th>
+                                <th class="px-4 py-3">Cor Padrão</th>
+                                <th class="px-4 py-3 rounded-r-lg text-right">Fator Multiplicador</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-shinobi-700/50 font-mono text-xs">
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 text-slate-400">common</td>
+                                <td class="px-4 py-3 font-semibold text-slate-300">Comum</td>
+                                <td class="px-4 py-3"><span class="inline-block w-3 h-3 rounded-full bg-[#aeb4b7] mr-2"></span>#aeb4b7</td>
+                                <td class="px-4 py-3 text-right">1.00×</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 text-slate-400">uncommon</td>
+                                <td class="px-4 py-3 font-semibold text-[#6edb73]">Incomum</td>
+                                <td class="px-4 py-3"><span class="inline-block w-3 h-3 rounded-full bg-[#6edb73] mr-2"></span>#6edb73</td>
+                                <td class="px-4 py-3 text-right">1.18×</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 text-slate-400">rare</td>
+                                <td class="px-4 py-3 font-semibold text-[#68a9f8]">Raro</td>
+                                <td class="px-4 py-3"><span class="inline-block w-3 h-3 rounded-full bg-[#68a9f8] mr-2"></span>#68a9f8</td>
+                                <td class="px-4 py-3 text-right">1.45×</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 text-slate-400">epic</td>
+                                <td class="px-4 py-3 font-semibold text-[#c88bfa]">Épico</td>
+                                <td class="px-4 py-3"><span class="inline-block w-3 h-3 rounded-full bg-[#c88bfa] mr-2"></span>#c88bfa</td>
+                                <td class="px-4 py-3 text-right">1.80×</td>
+                            </tr>
+                            <tr class="hover:bg-shinobi-700/20 searchable-row">
+                                <td class="px-4 py-3 text-slate-400">legendary</td>
+                                <td class="px-4 py-3 font-semibold text-[#ffc35d]">Lendário</td>
+                                <td class="px-4 py-3"><span class="inline-block w-3 h-3 rounded-full bg-[#ffc35d] mr-2"></span>#ffc35d</td>
+                                <td class="px-4 py-3 text-right font-bold text-yellow-400">2.25×</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Equipment Slots & Affixes -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card rounded-2xl p-6 space-y-4 search-card">
+                    <h4 class="font-bold text-white text-base flex items-center space-x-2">
+                        <i class="fa-solid fa-shirt text-blue-400"></i>
+                        <span>Os 9 Slots de Equipamento</span>
+                    </h4>
+                    <ul class="space-y-2 text-xs text-slate-300">
+                        <li class="searchable-text"><strong class="text-white">`weapon` (Armas):</strong> Kunais, Shurikens, Ninjatō e Espadas lendárias (+Ataque).</li>
+                        <li class="searchable-text"><strong class="text-white">`helmet` (Capacetes):</strong> Capuz Shinobi, Elmos de Ferro e Máscaras ANBU (+Defesa, HP).</li>
+                        <li class="searchable-text"><strong class="text-white">`armor` (Armaduras):</strong> Coletes Shinobi e Mantos Kage (+Defesa, HP).</li>
+                        <li class="searchable-text"><strong class="text-white">`pants` (Calças):</strong> Calças Shinobi e Samurai Reforçadas (+HP, Defesa).</li>
+                        <li class="searchable-text"><strong class="text-white">`boots` (Botas):</strong> Sandálias e Botas da Guarda Solar (+Velocidade, Esquiva).</li>
+                        <li class="searchable-text"><strong class="text-white">`gloves` (Luvas):</strong> Braçadeiras Chunin e Manoplas Kage (+Ataque, Defesa).</li>
+                        <li class="searchable-text"><strong class="text-white">`back` (Costas):</strong> Bolsas de Kunai e Mantos táticos (+HP, Defesa).</li>
+                        <li class="searchable-text"><strong class="text-white">`accessory` (Acessórios):</strong> Anéis do Sábio e Orbe da Verdade (+Crítico).</li>
+                        <li class="searchable-text"><strong class="text-white">`scroll` (Pergaminhos):</strong> Pergaminhos de Invocação e Criação (+Ataque, HP).</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 space-y-4 search-card">
+                    <h4 class="font-bold text-white text-base flex items-center space-x-2">
+                        <i class="fa-solid fa-tag text-red-400"></i>
+                        <span>Sistema de Afixos e Suprimentos</span>
+                    </h4>
+                    <p class="text-xs text-slate-300 searchable-text">Itens superiores recebem sufixos potencializadores:</p>
+                    <ul class="space-y-2 text-xs text-slate-300">
+                        <li class="searchable-text"><strong class="text-white">do Vigor (`vigor`):</strong> Bônus ao atributo <code class="text-red-300 font-mono">maxHp</code> (+5 por rank).</li>
+                        <li class="searchable-text"><strong class="text-white">da Guarda (`guard`):</strong> Bônus ao atributo <code class="text-red-300 font-mono">defense</code> (+1 por rank).</li>
+                        <li class="searchable-text"><strong class="text-white">da Presa (`fang`):</strong> Bônus ao atributo <code class="text-red-300 font-mono">attack</code> (+1 por rank).</li>
+                        <li class="searchable-text"><strong class="text-white">do Foco (`focus`):</strong> Bônus à taxa <code class="text-red-300 font-mono">critical</code> (+0.007 por rank).</li>
+                    </ul>
+                    <div class="pt-2 border-t border-shinobi-700/80">
+                        <span class="font-bold text-white text-xs block mb-1">Poções & Loja:</span>
+                        <p class="text-xs text-slate-400 searchable-text">Poções de Vida recuperam 35% do HP máximo (Tecla <code class="text-white font-mono">Q</code>). Itens indesejados podem ser vendidos por 45% do valor base de mercado.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="border-t border-shinobi-700 pt-8 pb-12 text-center text-xs text-slate-500 space-y-2">
+            <p>Shinobi Online (StickManFight) — Documentação Técnica Oficial desenvolvida para o motor do jogo.</p>
+            <p class="font-mono text-slate-400">Node.js Engine • HTML5 Canvas • Tailwind CSS</p>
+        </footer>
+    </main>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        // Mobile Sidebar Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarOverlay.classList.toggle('hidden');
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleSidebar);
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+
+        // Close sidebar on mobile link click
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 768) {
+                    toggleSidebar();
+                }
+            });
+        });
+
+        // Smooth scroll & Active Nav Highlighting
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('bg-red-500/15', 'text-red-400', 'border', 'border-red-500/30', 'shadow-lg');
+                link.classList.add('text-slate-300', 'hover:bg-shinobi-700', 'hover:text-white');
+                if (link.getAttribute('data-target') === current) {
+                    link.classList.remove('text-slate-300', 'hover:bg-shinobi-700', 'hover:text-white');
+                    link.classList.add('bg-red-500/15', 'text-red-400', 'border', 'border-red-500/30', 'shadow-lg');
+                }
+            });
+        });
+
+        // Element Tabs Switching
+        const elementTabs = document.querySelectorAll('.element-tab');
+        const elementPanels = document.querySelectorAll('.element-panel');
+
+        elementTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-element');
+
+                elementTabs.forEach(t => {
+                    t.classList.remove('bg-blue-500', 'text-white', 'shadow-lg', 'shadow-blue-500/30');
+                    t.classList.add('bg-shinobi-800', 'text-slate-300', 'hover:bg-shinobi-700', 'border', 'border-shinobi-700');
+                });
+                tab.classList.remove('bg-shinobi-800', 'text-slate-300', 'hover:bg-shinobi-700', 'border', 'border-shinobi-700');
+                tab.classList.add('bg-blue-500', 'text-white', 'shadow-lg', 'shadow-blue-500/30');
+
+                elementPanels.forEach(panel => {
+                    panel.classList.add('hidden');
+                    if (panel.getAttribute('data-panel') === target) {
+                        panel.classList.remove('hidden');
+                    }
+                });
+            });
+        });
+
+        // Expandable Cards for Bosses & Mobs
+        document.querySelectorAll('.expand-card-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const body = header.nextElementSibling;
+                const icon = header.querySelector('.expand-icon');
+                body.classList.toggle('hidden');
+                icon.classList.toggle('rotate-180');
+            });
+        });
+
+        // Expand All / Collapse All buttons
+        document.getElementById('expand-all-btn').addEventListener('click', () => {
+            document.querySelectorAll('.expand-card-body').forEach(b => b.classList.remove('hidden'));
+            document.querySelectorAll('.expand-icon').forEach(i => i.classList.add('rotate-180'));
+        });
+
+        document.getElementById('collapse-all-btn').addEventListener('click', () => {
+            document.querySelectorAll('.expand-card-body').forEach(b => b.classList.add('hidden'));
+            document.querySelectorAll('.expand-icon').forEach(i => i.classList.remove('rotate-180'));
+        });
+
+        // Copy Formula / Code Buttons
+        document.querySelectorAll('.copy-formula-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const box = btn.closest('.formula-box');
+                const code = box.querySelector('code').innerText;
+                navigator.clipboard.writeText(code).then(() => {
+                    const tooltip = box.querySelector('.copied-tooltip');
+                    tooltip.classList.add('show');
+                    setTimeout(() => {
+                        tooltip.classList.remove('show');
+                    }, 1500);
+                });
+            });
+        });
+
+        // Theme Toggle (Neon Red <-> Neon Blue)
+        let currentThemeRed = true;
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            currentThemeRed = !currentThemeRed;
+            const heroCard = document.querySelector('.relative.overflow-hidden.rounded-2xl');
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+
+            if (currentThemeRed) {
+                heroCard.classList.remove('neon-border-blue');
+                heroCard.classList.add('neon-border-red');
+                themeIcon.className = 'fa-solid fa-bolt text-yellow-400';
+                themeText.innerText = 'Neon Chakra';
+            } else {
+                heroCard.classList.remove('neon-border-red');
+                heroCard.classList.add('neon-border-blue');
+                themeIcon.className = 'fa-solid fa-fire text-blue-400';
+                themeText.innerText = 'Blue Lightning';
+            }
+        });
+
+        // Real-Time Global Search Bar Filter
+        const globalSearch = document.getElementById('global-search');
+        const clearSearchBtn = document.getElementById('clear-search');
+        const searchSections = document.querySelectorAll('.search-section');
+        const searchCards = document.querySelectorAll('.search-card');
+        const searchableRows = document.querySelectorAll('.searchable-row');
+
+        globalSearch.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+
+            if (query.length > 0) {
+                clearSearchBtn.classList.remove('hidden');
+            } else {
+                clearSearchBtn.classList.add('hidden');
+            }
+
+            // Filter sections, cards and rows
+            searchSections.forEach(section => {
+                if (query === '') {
+                    section.style.display = 'block';
+                    return;
+                }
+                const text = section.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+
+            searchCards.forEach(card => {
+                if (query === '') {
+                    card.style.display = 'block';
+                    return;
+                }
+                const text = card.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            searchableRows.forEach(row => {
+                if (query === '') {
+                    row.style.display = 'table-row';
+                    return;
+                }
+                const text = row.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    row.style.display = 'table-row';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            globalSearch.value = '';
+            clearSearchBtn.classList.add('hidden');
+            searchSections.forEach(s => s.style.display = 'block');
+            searchCards.forEach(c => c.style.display = 'block');
+            searchableRows.forEach(r => r.style.display = 'table-row');
+            globalSearch.focus();
+        });
+
+        // Item Catalog Filter (Rarity & Slot)
+        const filterRarity = document.getElementById('filter-rarity');
+        const filterSlot = document.getElementById('filter-slot');
+        const itemCards = document.querySelectorAll('.item-card');
+
+        function filterItems() {
+            const rarityVal = filterRarity.value;
+            const slotVal = filterSlot.value;
+
+            itemCards.forEach(card => {
+                const cardRarity = card.getAttribute('data-rarity');
+                const cardSlot = card.getAttribute('data-slot');
+
+                const matchRarity = (rarityVal === 'all' || cardRarity === rarityVal);
+                const matchSlot = (slotVal === 'all' || cardSlot === slotVal);
+
+                if (matchRarity && matchSlot) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        filterRarity.addEventListener('change', filterItems);
+        filterSlot.addEventListener('change', filterItems);
+    </script>
+</body>
+</html>

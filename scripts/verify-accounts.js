@@ -1,0 +1,47 @@
+'use strict';
+const assert = require('node:assert/strict');
+const mysql = require('mysql2/promise');
+const fs = require('node:fs');
+(async () => {
+  const base = process.env.SHINOBI_TEST_URL || 'http://127.0.0.1:3000/api/';
+  const config = JSON.parse(fs.readFileSync(process.env.SHINOBI_DB_CONFIG || 'database.local.json', 'utf8'));
+  const db = await mysql.createConnection(config);
+  const users = ['verify_' + Date.now(), 'verifyb_' + Date.now()];
+  let cookie = '';
+  async function request(route, data, session = cookie) {
+    const response = await fetch(base + route, {
+      method: data ? 'POST' : 'GET', headers: { ...(data ? { 'Content-Type': 'application/json' } : {}), ...(session ? { Cookie: session } : {}) },
+      body: data ? JSON.stringify(data) : undefined,
+    });
+    return { status: response.status, data: await response.json(), cookie: response.headers.get('set-cookie')?.split(';')[0] };
+  }
+  try {
+    assert.equal((await request('profile/action', { action: 'setSetting', args: ['soundEnabled', false] }, '')).status, 401);
+    assert.equal((await request('account/register', { username: users[0], password: 'Verify1234!', confirmPassword: 'wrong' })).status, 400);
+    let result = await request('account/register', { username: users[0], password: 'Verify1234!', confirmPassword: 'Verify1234!' });
+    assert.equal(result.data.ok, true); cookie = result.cookie;
+    result = await request('profile'); assert.equal(result.data.characters.length, 1);
+    const first = result.data.characterId;
+    assert.equal((await request('profile/action', { action: 'createCharacter', args: [{ name: 'Primeiro', element: 'fire' }] })).data.ok, true);
+    assert.equal((await request('account/create', {})).data.ok, true);
+    result = await request('profile'); assert.equal(result.data.characters.length, 2); assert.notEqual(result.data.characterId, first); assert.equal(result.data.profile.baseElement, null);
+    await request('profile/action', { action: 'createCharacter', args: [{ name: 'Segundo', element: 'water' }] });
+    assert.equal((await request('account/select', { id: first })).data.ok, true);
+    assert.equal((await request('profile')).data.profile.ninjaName, 'Primeiro');
+    const other = await request('account/register', { username: users[1], password: 'Verify1234!', confirmPassword: 'Verify1234!' }, '');
+    assert.equal((await request('account/select', { id: first }, other.cookie)).status, 403);
+    await request('account/logout', {}); assert.equal((await request('profile')).data.username, null);
+    assert.equal((await request('account/login', { username: users[0], password: 'Wrong1234!' }, '')).status, 401);
+    result = await request('account/login', { username: users[0], password: 'Verify1234!' }, ''); cookie = result.cookie;
+    assert.equal((await request('profile')).data.profile.ninjaName, 'Primeiro');
+    for (let n = 2; n < 6; n++) assert.equal((await request('account/create', {})).data.ok, true);
+    assert.equal((await request('account/create', {})).status, 409);
+    const [rows] = await db.execute('SELECT profile FROM characters WHERE id=?', [first]);
+    const profile = JSON.parse(rows[0].profile);
+    assert.equal(profile.ninjaName, 'Primeiro'); assert.equal(profile.baseElement, 'fire');
+    for (const field of ['level', 'attributes', 'attributePoints', 'inventory', 'equipment', 'skillRanks', 'loadout', 'stageClears']) assert.ok(field in profile, field);
+    console.log('OK: cadastro, senha confirmada, login/logout, persistência, personagens independentes, isolamento entre contas e limite de 6.');
+  } finally {
+    await db.execute('DELETE FROM accounts WHERE username IN (?,?)', users); await db.end();
+  }
+})().catch(error => { console.error(error.message); process.exitCode = 1; });
