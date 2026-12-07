@@ -47,7 +47,7 @@ Cada nível concede cinco pontos de atributo em **Jogador → Herói**. Distribu
 
 No **Grimório**, cada elemento tem oito jutsus em dois ramos. Aprender o elemento concede sua primeira técnica. Selecione um ícone para consultar o requisito e use **+** ou **Aprender** para investir um ponto. Cada novo jutsu exige a técnica anterior do ramo e o nível mínimo do ninja. Melhorias custam um ponto até o grau 5. Escolha qualquer jutsu aprendido para cada um dos quatro atalhos. Consulte o [grimório de combate](documentacao/07-grimorio-danos-e-comportamentos.md) para comparar dano, chakra, recarga e evoluções.
 
-Aprender um elemento custa cinco pontos e exige um vizinho no ciclo **Fogo ↔ Água ↔ Vento ↔ Raio ↔ Terra ↔ Fogo**.
+Aprender um elemento custa cinco pontos e exige um vizinho no ciclo **Fogo ↔ Água ↔ Vento ↔ Raio ↔ Terra ↔ Fogo**. Depois do elemento inicial, o segundo fica disponível no nível 10, o terceiro no 25, o quarto no 50 e o quinto no 75. Veja a [projeção de progressão](documentacao/14-projecao-progressao-niveis.md) para os pontos e jutsus disponíveis em cada marco.
 
 O servidor guarda contas, sessões e personagens no MariaDB/MySQL, banco `shinobi`. Cada personagem tem seu próprio progresso, atributos, itens e jutsus. O navegador usa um cookie de sessão HttpOnly. A configuração local está em `database.local.json`; a VPS usa `SHINOBI_DB_CONFIG`. Consulte [contas e banco](documentacao/10-contas-banco.md).
 

@@ -32,6 +32,8 @@ Bem-vindo à documentação técnica e de design do **Shinobi Online** (desenvol
     - Sequências de comandos, estados e quadros extraídos do War of Shinobi.
 13. **[Combos do Rock Lee](13-combos-rock-lee.md)**
     - Comandos, estados e quadros das versões normal e variante.
+14. **[Projeção de progressão por nível](14-projecao-progressao-niveis.md)**
+    - Pontos de habilidade e atributos, elementos, jutsus e custos nos níveis 5, 10, 20, 30, 50, 75 e 100.
 
 ---
 

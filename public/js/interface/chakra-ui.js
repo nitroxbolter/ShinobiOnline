@@ -61,14 +61,14 @@
     const element = catalog.byElement[skill.element], rank = state.skillRanks[skill.id] || 0;
     const stats = catalog.ranked(skill.id, rank || 1);
     const known = state.learnedElements.includes(element.id);
-    const reachable = catalog.reachableElements(state).has(element.id);
+    const elementGate = known ? '' : catalog.elementRequirement(state, element.id);
     const reason = catalog.trainingRequirement(state, skill);
     const canTrain = !reason && rank < catalog.rankCap && state.skillPoints > 0;
     const pips = Array.from({length:catalog.rankCap}, (_,i) => `<i class="${i < rank ? 'filled' : ''}"></i>`).join('');
-    const hint = !known ? (reachable ? `Aprender ${element.style} libera ${element.skills[0].name}.` : reason)
+    const hint = !known ? (elementGate || `Aprender ${element.style} libera ${element.skills[0].name}.`)
       : reason || (rank === catalog.rankCap ? 'Domínio máximo alcançado.' : !state.skillPoints ? 'Ganhe pontos ao subir de nível.' : '');
     const action = known ? `<button class="seal-invest" data-action="upgradeSkill" data-id="${skill.id}" ${canTrain ? '' : 'disabled'}>${rank ? 'Melhorar' : 'Aprender'} · 1 ponto</button>`
-      : `<button class="seal-invest" data-action="learnElement" data-id="${element.id}" ${reachable && state.skillPoints >= catalog.elementCost ? '' : 'disabled'}>Aprender ${element.style} · ${catalog.elementCost} pontos</button>`;
+      : `<button class="seal-invest" data-action="learnElement" data-id="${element.id}" ${!elementGate && state.skillPoints >= catalog.elementCost ? '' : 'disabled'}>Aprender ${element.style} · ${catalog.elementCost} pontos</button>`;
     return `<aside class="seal-detail" style="--ink:${element.color}">
       <header class="seal-detail-head">
         <img class="seal-art" src="${icon(skill)}" alt="">

@@ -59,6 +59,7 @@
   ];
   const circuit=elements.map(e=>e.id);
   const byElement=Object.fromEntries(elements.map(e=>[e.id,e]));
+  const elementUnlockLevels=Object.freeze([0,10,25,50,75]);
   const skills={};
   for(const e of elements) e.skills.forEach((s,i)=>{
     if(e.id==='fire' && !s.burn)s.burn=3;
@@ -102,13 +103,18 @@
     }
     return reachable;
   }
+  function elementRequirement(state,id) {
+    if (!byElement[id] || state.learnedElements.includes(id)) return 'Elemento indisponível.';
+    if (!reachableElements(state).has(id)) return 'Aprenda primeiro um elemento vizinho na roda.';
+    const requiredLevel=elementUnlockLevels[state.learnedElements.length] ?? Infinity;
+    return state.level < requiredLevel ? 'Requer ninja nível '+requiredLevel+' para aprender outro elemento.' : '';
+  }
   function trainingRequirement(state, skill) {
-    if (!reachableElements(state).has(skill.element)) return 'Aprenda primeiro um elemento vizinho na roda.';
-    if (!state.learnedElements.includes(skill.element)) return 'Aprenda '+byElement[skill.element].style+'.';
+    if (!state.learnedElements.includes(skill.element)) return elementRequirement(state,skill.element) || 'Aprenda '+byElement[skill.element].style+'.';
     if (state.skillRanks[skill.id]) return '';
     if (skill.prerequisite && !state.skillRanks[skill.prerequisite]) return 'Aprenda '+skills[skill.prerequisite].name+' primeiro.';
     return state.level < skill.level ? 'Requer ninja nível '+skill.level+'.' : '';
   }
-  const catalog={elements,byElement,skills,ranked,categories,circuit,adjacent,reachableElements,trainingRequirement,pointsPerLevel:5,elementCost:5,rankCap:5};
+  const catalog={elements,byElement,skills,ranked,categories,circuit,adjacent,reachableElements,elementRequirement,elementUnlockLevels,trainingRequirement,pointsPerLevel:5,elementCost:5,rankCap:5};
   if(typeof module==='object')module.exports=catalog;else window.ShinobiElements=catalog;
 })();

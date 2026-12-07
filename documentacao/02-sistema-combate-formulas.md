@@ -10,14 +10,14 @@ O sistema de combate do **Shinobi Online** opera em tempo real a 60 quadros por 
 
 Cada nível concede cinco pontos de atributo, independentes dos pontos do Grimório. Não há limite por atributo. A aba Jogador → Herói mostra os pontos restantes, os bônus efetivos somados com nível e equipamento e a opção de devolver os pontos distribuídos.
 
-| Atributo | Ganho por ponto | Fórmula adicional | Limite |
-|---|---:|---|---:|
-| Taijutsu | +0,35 de ataque | Ataque = 15 + Força antiga × 1,5 + Taijutsu × 0,35 + (nível − 1) + equipamento | 50 |
-| Chakra | +3 de Chakra máximo | Chakra máximo = 100 + Chakra × 3 | 50 |
-| Defesa | +0,4 de defesa | Defesa = 5 + Defesa antiga × 1,1 + Defesa × 0,4 + (nível − 1) × 0,25 + equipamento | 50 |
-| Agilidade | +0,4% de velocidade | Multiplicador = limitar a 0,75–1,35 [1 + velocidade antiga × 0,025 + Agilidade × 0,004 + equipamento] | 50 |
+| Atributo | Ganho por ponto | Fórmula adicional |
+|---|---:|---|
+| Taijutsu | +0,35 de ataque | Ataque = 15 + Força antiga × 1,5 + Taijutsu × 0,35 + (nível − 1) + equipamento |
+| Chakra | +3 de Chakra máximo | Chakra máximo = 100 + Chakra × 3 |
+| Defesa | +0,4 de defesa | Defesa = 5 + Defesa antiga × 1,1 + Defesa × 0,4 + (nível − 1) × 0,25 + equipamento |
+| Agilidade | +0,4% de velocidade de movimento e combo | Movimento = max(0,75; 1 + Agilidade × 0,004 + velocidade do equipamento). Combo = max(0,75; 1 + velocidade de ataque antiga × 0,025 + Agilidade × 0,004 + velocidade do equipamento) |
 
-Com 50 pontos em Agilidade, o ganho dos atributos é +20%, antes dos itens. A velocidade final não ultrapassa +35%. A redução de dano recebido usa defesa × 4 / (100 + defesa × 4), de modo que cada novo ponto de defesa tem retorno menor conforme o personagem fica mais resistente.
+Com 50 pontos em Agilidade, o ganho dos atributos é +20%, antes dos itens. Não há teto superior de velocidade; o limite inferior do multiplicador é 0,75. A redução de dano recebido usa defesa × 4 / (100 + defesa × 4), de modo que cada novo ponto de defesa tem retorno menor conforme o personagem fica mais resistente.
 
 O resumo mostra o aumento percentual do ataque em relação ao valor base 15, a redução efetiva de dano, a velocidade total e o Chakra máximo. Taijutsu afeta golpes básicos e jutsus. Agilidade afeta movimento, ataques básicos e a recuperação do combo.
 
@@ -25,9 +25,9 @@ Os atributos efetivos do ninja na arena são calculados combinando os bônus fix
 
 $$\text{Max HP} = 100 + (\text{Vitality} \times 12) + ((\text{Level} - 1) \times 8) + \text{Gear HP}$$
 
-$$\text{Attack} = 15 + (\text{Strength} \times 1.5) + (\text{Level} - 1) + \text{Gear Attack}$$
+$$\text{Attack} = 15 + (\text{Strength} \times 1.5) + (\text{Taijutsu} \times 0.35) + (\text{Level} - 1) + \text{Gear Attack}$$
 
-$$\text{Defense} = 5 + (\text{Defense Stat} \times 1.1) + ((\text{Level} - 1) \times 0.25) + \text{Gear Defense}$$
+$$\text{Defense} = 5 + (\text{Defense Stat} \times 1.1) + (\text{Defense Attribute} \times 0.4) + ((\text{Level} - 1) \times 0.25) + \text{Gear Defense}$$
 
 $$\text{Dodge} = \min\left(0.35, \, 0.03 + (\text{Dodge Stat} \times 0.01) + \text{Gear Dodge}\right)$$
 
@@ -35,7 +35,9 @@ $$\text{Critical} = \min\left(0.50, \, 0.05 + (\text{Critical Stat} \times 0.01)
 
 $$\text{Critical Damage} = 1.5 + \text{Gear Critical Damage}$$
 
-$$\text{Speed Multiplier} = \max\left(0.75, \, \min\left(1.35, \, 1 + (\text{Attack Speed Stat} \times 0.025) + \text{Gear Speed}\right)\right)$$
+$$\text{Movement Speed Multiplier} = \max\left(0.75, \, 1 + (\text{Agility} \times 0.004) + \text{Gear Speed}\right)$$
+
+$$\text{Attack Speed Multiplier} = \max\left(0.75, \, 1 + (\text{Attack Speed Stat} \times 0.025) + (\text{Agility} \times 0.004) + \text{Gear Speed}\right)$$
 
 ---
 

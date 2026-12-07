@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
-const {elements,skills,ranked}=require('../public/js/catalogos/elements');
+const elementalCatalog=require('../public/js/catalogos/elements');
+const {elements,skills,ranked}=elementalCatalog;
 const {createProfile}=require('../server/profile');
 const {createRun}=require('../server/combat');
 const {createJutsuEngine}=require('../server/jutsu-engine');
@@ -87,7 +88,7 @@ assert(p.apply('equipSkill',[3,'fire-ball']).ok);
 assert.deepEqual(createProfile(p.data,()=>{}).data.loadout,['fire-inferno',null,'fire-devastation','fire-ball']);
 const starter=createProfile(null,()=>{});starter.apply('createCharacter',[{element:'fire',name:'Teste'}]);
 assert.equal(starter.data.skillRanks['fire-devastation'],undefined);assert.equal(starter.data.loadout[0],'fire-ball');
-starter.data.level=11;starter.data.skillPoints=50;
+starter.data.level=25;starter.data.skillPoints=50;
 assert(!starter.apply('learnElement',['wind']).ok);
 assert(!starter.apply('learnElement',['lightning']).ok);
 assert(starter.apply('learnElement',['water']).ok);
@@ -103,15 +104,27 @@ assert.deepEqual(starter.data.loadout,[null,null,'fire-ball',null]);
 assert.equal(starter.data.skillPoints,50);
 assert(!starter.apply('learnElement',['wind']).ok);
 assert(starter.apply('learnElement',['earth']).ok);
-const legacy=createProfile({...starter.data, skillPoints:40, learnedElements:['fire','water','wind'],
+const legacy=createProfile({...starter.data, level:11, skillPoints:40, learnedElements:['fire','water','wind'],
   purchasedSkillUnlocks:[], skillRanks:{'fire-ball':1,'fire-breath':1,'fire-mine':1,'water-wave':1,'wind-blade':1}},()=>{});
+assert.equal(elementalCatalog.trainingRequirement(legacy.data,skills['wind-blade']),'');
 assert.equal(legacy.apply('resetSkills',[]).refunded,10);
 assert.deepEqual(legacy.data.skillRanks,{'fire-ball':1});
 assert.equal(createProfile(legacy.data,()=>{}).apply('resetSkills',[]).refunded,0);
 const suiton=createProfile(null,()=>{});suiton.apply('createCharacter',[{element:'water',name:'Água'}]);suiton.data.skillPoints=20;
+suiton.data.level=25;
 assert(!suiton.apply('learnElement',['earth']).ok);assert(!suiton.apply('learnElement',['lightning']).ok);
 assert(suiton.apply('learnElement',['wind']).ok);assert(suiton.apply('learnElement',['fire']).ok);
 assert.equal(suiton.apply('resetSkills',[]).refunded,10);assert.deepEqual(suiton.data.skillRanks,{'water-wave':1});
+const progression=createProfile(null,()=>{});progression.apply('createCharacter',[{element:'fire',name:'Progressão'}]);
+progression.data.skillPoints=100;
+for(const [before,unlocked,id] of [[9,10,'water'],[24,25,'wind'],[49,50,'lightning'],[74,75,'earth']]){
+  progression.data.level=before;
+  assert.equal(progression.apply('learnElement',[id]).ok,false);
+  assert.match(elementalCatalog.elementRequirement(progression.data,id),new RegExp(String(unlocked)));
+  progression.data.level=unlocked;
+  assert.equal(elementalCatalog.elementRequirement(progression.data,id),'');
+  assert.equal(progression.apply('learnElement',[id]).ok,true);
+}
 for(const [i,a] of areas.entries())for(const road of a.parent?[true,false]:[false])for(let n=0;n<10;n++)for(const d of config.difficulties.keys()){
   const w=encounterPlan(i,road,n,d);assert.ok(w.length>=3&&w.length<=25&&w.every(v=>v>=3&&v<=15));
 }

@@ -392,8 +392,8 @@ function createProfile(stored, onChange, lootOverrides = {}) {
   }
 
   function learnElement(id) {
-    if (!Object.hasOwn(elements.byElement, id) || state.learnedElements.includes(id)) return fail('Elemento indisponível.');
-    if (!elements.reachableElements(state).has(id)) return fail('Aprenda primeiro um elemento vizinho na roda.');
+    const requirement = elements.elementRequirement(state, id);
+    if (requirement) return fail(requirement);
     if (state.skillPoints < elements.elementCost) return fail(`${elements.byElement[id].name} requer ${elements.elementCost} pontos; você tem ${state.skillPoints}.`);
     state.skillPoints -= elements.elementCost;
     unlockElement(id);
