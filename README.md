@@ -31,7 +31,7 @@ As magias também respondem ao clique e ao teclado numérico. A recarga individu
 
 ## Campanha
 
-A campanha começa no País do Fogo. Em **Iniciar mapa**, selecione uma das dez fases da Aldeia da Folha. Cada fase contém salas de combate: após vencer uma sala, siga a seta para a direita e atravesse a saída para a próxima. O cenário escurece e retorna com os inimigos da nova sala. Na última saída, a fase termina. Derrote Danzō no Fácil para abrir os caminhos até outros territórios. Cada travessia tem dez batalhas e libera o cartão do destino ao ser concluída no Fácil. O servidor salva cada fase vencida e registra o progresso por dificuldade.
+A campanha começa no País do Fogo. Em **Iniciar mapa**, selecione uma das dez fases da Aldeia da Folha. Cada fase contém salas de combate: após vencer uma sala intermediária, siga a seta para a direita e atravesse a saída para a próxima. O cenário escurece e retorna com os inimigos da nova sala. Na última sala, a fase termina assim que todos os inimigos, incluindo o chefe quando houver, são derrotados, sem seta nem travessia. Derrote Danzō no Fácil para abrir os caminhos até outros territórios. Cada travessia tem dez batalhas e libera o cartão do destino ao ser concluída no Fácil. O servidor salva cada fase vencida e registra o progresso por dificuldade.
 
 As rotas da Folha levam à Areia, Chuva, Grama e Grande Ponte Naruto. Para entrar na Quarta Guerra, chegue à Nuvem e conclua também os esconderijos de Orochimaru, da Akatsuki e de Pain. A vitória sobre Kaguya abre a travessia para a Dimensão Ōtsutsuki.
 

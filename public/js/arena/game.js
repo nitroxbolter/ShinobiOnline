@@ -446,7 +446,7 @@
   }
 
   function drawRoomExit() {
-    if (!world?.gateOpen || world?.transition || gameState !== 'playing') return;
+    if (!world?.gateOpen || world.waveIndex >= world.waveCount - 1 || world?.transition || gameState !== 'playing') return;
     const edge = width - cameraX;
     const x = Math.min(viewWidth - 60, edge - 45);
     const y = groundY() - 140;

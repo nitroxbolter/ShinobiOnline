@@ -443,10 +443,13 @@ function createRun(profile, mission, difficultyIndex) {
       showCombo(`NÍVEL ${profile.data.level}!`);
     }
     if (kills >= waveTarget) {
-      gateOpen = true;
       enemyProjectiles = [];
-      showToast(waveIndex === wavePlan.length - 1 ? 'FASE CONCLUÍDA' : 'SALA LIBERADA',
-        'Siga a seta e atravesse a saída à direita.', 3000);
+      if (waveIndex === wavePlan.length - 1) {
+        finishRun(true);
+      } else {
+        gateOpen = true;
+        showToast('SALA LIBERADA', 'Siga a seta e atravesse a saída à direita.', 3000);
+      }
     }
   }
 
@@ -579,9 +582,8 @@ function createRun(profile, mission, difficultyIndex) {
     player.x += player.vx * (dashing ? Math.min(dt, player.backDashRemaining) : dt);
     player.backDashRemaining = Math.max(0, player.backDashRemaining - dt);
     player.x = Math.max(40, player.x);
-    if (gateOpen && player.x >= width - 38) {
+    if (gateOpen && waveIndex < wavePlan.length - 1 && player.x >= width - 38) {
       player.x = width - 38;
-      if (waveIndex === wavePlan.length - 1) { finishRun(true); return; }
       transition = { startAt:clock, swapAt:clock + .45, endAt:clock + .9, swapped:false };
       return;
     }

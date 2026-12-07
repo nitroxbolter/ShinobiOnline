@@ -22,9 +22,14 @@ function clearRoom(run) {
   run.input({}, ['attack']);
   for (let i = 0; i < 18; i++) run.tick(.02);
   const cleared = run.snapshot(0);
-  assert.equal(cleared.gateOpen, true);
+  const finalRoom = state.waveIndex === state.waveCount - 1;
+  assert.equal(cleared.gateOpen, !finalRoom);
   assert.equal(cleared.waveRemaining, 0);
-  assert.equal(cleared.gameState, 'playing');
+  assert.equal(cleared.gameState, finalRoom ? 'victory' : 'playing');
+  if (finalRoom) {
+    assert.equal(cleared.result.won, true, 'A última sala deve terminar ao derrotar o último inimigo.');
+    return;
+  }
   run.tick(1.5);
   assert.equal(run.snapshot(0).waveIndex, state.waveIndex, 'A próxima sala não deve surgir sozinha.');
 }
@@ -63,7 +68,6 @@ assert.equal(run.snapshot(0).enemies.filter(enemy => enemy.id.includes('-R-')).l
 clearRoom(run);
 crossExit(run, .99);
 clearRoom(run);
-crossExit(run, .5);
 assert.equal(run.snapshot(0).gameState, 'victory');
 assert.equal(run.snapshot(0).result.won, true);
 
@@ -82,7 +86,7 @@ const roomCount = bossRun.snapshot(0).waveCount;
 for (let room = 0; room < roomCount; room++) {
   if (bossRun.snapshot(0).bossIntro) bossRun.input({}, ['skipIntro']);
   clearRoom(bossRun);
-  crossExit(bossRun, .5);
+  if (room < roomCount - 1) crossExit(bossRun, .5);
 }
 assert.equal(bossRun.snapshot(0).result.won, true);
 const locations = creatureCatalog();
@@ -93,4 +97,4 @@ for (const creature of locations) {
 }
 assert.ok(locations.find(creature=>creature.id==='leaf').mapIds.includes('leaf'));
 assert.ok(locations.find(creature=>creature.id==='zetsu-hunter').mapIds.includes('war'));
-console.log('Saída manual, fade, três salas, divisões 1+3/2+2/3+1 e locais das criaturas: OK.');
+console.log('Saída manual nas salas intermediárias, vitória imediata na última sala, fade, divisões 1+3/2+2/3+1 e locais das criaturas: OK.');
